@@ -1,0 +1,8 @@
+{
+  "appId": "com.dilmurodbekoke.qarzdaftar",
+  "appName": "Qarz Daftar Pro",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
