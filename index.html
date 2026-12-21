@@ -300,17 +300,19 @@ async function cpy(t){try{await navigator.clipboard.writeText(t)}catch(e){const 
 function norm(c){
   const txs=(c.txs||[]).map(t=>{const ty=t.t||t.type;return{id:t.id||uid(),t:(ty==="d"||ty==="debt")?"d":ty==="w"?"w":"p",k:ty==="w"&&["lost","disc","gift"].includes(t.k)?t.k:undefined,a:Math.min(1e12,Math.abs(Number(t.a||t.amount)))||0,n:t.n||t.note||"",d:typeof t.d==="number"?t.d:(Date.parse(String(t.date||"").replace(" ","T"))||Date.now())}}).filter(t=>t.a>0).sort((a,b)=>b.d-a.d);
   const cr=c.created||c.createdAt||Date.now();
-  return{id:c.id||uid(),name:String(c.name||"Nomsiz"),phone:c.phone||"",due:c.due||c.dueDate||"",photo:/^data:image\//.test(c.photo||"")?c.photo:"",created:cr,updated:c.updated||c.updatedAt||(txs[0]?txs[0].d:cr),keep:!!c.keep,limit:Math.max(0,Math.min(1e12,Number(c.limit)||0)),promise:/^\d{4}-\d{2}-\d{2}$/.test(c.promise||"")?c.promise:"",tag:["good","bad"].includes(c.tag)?c.tag:"",rem:Number(c.rem)||0,notes:(Array.isArray(c.notes)?c.notes:[]).filter(n=>n&&typeof n.t==="string"&&n.t.trim()).slice(0,100).map(n=>({id:String(n.id||uid()),d:Number(n.d)||Date.now(),t:n.t.trim().slice(0,300),a:n.a?1:0})),txs};
+  return{id:c.id||uid(),name:String(c.name||"Nomsiz"),phone:c.phone||"",due:c.due||c.dueDate||"",photo:/^data:image\//.test(c.photo||"")?c.photo:"",created:cr,updated:c.updated||c.updatedAt||(txs[0]?txs[0].d:cr),keep:!!c.keep,limit:Math.max(0,Math.min(1e12,Number(c.limit)||0)),promise:/^\d{4}-\d{2}-\d{2}$/.test(c.promise||"")?c.promise:"",tag:["good","bad"].includes(c.tag)?c.tag:"",rem:Number(c.rem)||0,tg:typeof c.tg==="string"?c.tg.replace(/[^A-Za-z0-9_]/g,"").slice(0,32):"",notes:(Array.isArray(c.notes)?c.notes:[]).filter(n=>n&&typeof n.t==="string"&&n.t.trim()).slice(0,2000).map(n=>({id:String(n.id||uid()),d:Number(n.d)||Date.now(),t:n.t.trim().slice(0,300),a:n.a?1:0})),txs};
 }
 let S={c:null,p:ld(K.p,{shop:"Mening do’konim",photo:""}),s:ld(K.s,{snow:false,theme:"auto"}),f:"all",lim:25,id:null,tt:"d",ph:"",ed:null};
-S.c=ld(K.c,null);
+let CBAD=null;{const r=lg(K.c);if(r){try{JSON.parse(r)}catch(e){CBAD=r}}else{try{if(JSON.parse(lg("qdp6_cfb")||"{}")[K.c])CBAD="fb"}catch(e){}}}
+S.c=CBAD?[]:ld(K.c,null);
 if(!S.c){S.c=ld("qdp_v5_customers",[]).map(norm)}else S.c=S.c.map(norm);
 if(S.p.shopName){S.p.shop=S.p.shopName}
 if(!/^data:image\//.test(S.p.photo||""))S.p.photo="";
 const find=id=>S.c.find(c=>c.id===id);
-const bal=c=>Math.round(c.txs.reduce((s,t)=>s+(t.t==="d"?t.a:-t.a),0)*100)/100;
+const BALC=new WeakMap(),txSig=a=>a.length+"|"+(a.length?(a[0].id||"")+(a[0].a)+"|"+(a[a.length-1].id||"")+(a[a.length-1].a):"");
+const bal=c=>{const a=c&&c.txs;if(!Array.isArray(a))return 0;const g=txSig(a),h=BALC.get(a);if(h&&h.g===g)return h.v;const v=Math.round(a.reduce((s,t)=>s+(t.t==="d"?t.a:-t.a),0)*100)/100;BALC.set(a,{g,v});return v};
 function late(c){if(bal(c)<=0)return "";if(c.due&&c.due<today())return "due";if(debtAge(c)>=(S.s.od||90))return "old";return ""}
-const save=()=>{try{const t=today();if(lg("qdp6_sd")!==t){const cur=lg(K.c);if(cur){localStorage.setItem("qdp6_snap",cur);ls("qdp6_sd",t)}}}catch(e){}return sv(K.c,S.c)};
+const save=()=>{if(CBAD&&!S.c.length)return false;try{const t=today();if(lg("qdp6_sd")!==t){const cur=lg(K.c);if(cur){if(window.__snap)window.__snap(cur);else localStorage.setItem("qdp6_snap",cur);ls("qdp6_sd",t)}}}catch(e){}return sv(K.c,S.c)};
 const hue=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return h};
 
 /* Tashqi ko’rinish */
@@ -491,7 +493,7 @@ $("chPin").onclick=async()=>{
 
 /* Zaxira */
 const SKEYS=["nbio","od","ltone","dmax","lang","cc","theme","snow","big","snd","vib","ntf","lock","tone","msg","cim","rcp"];
-const bkData=()=>{const st={};SKEYS.forEach(k=>{if(S.s[k]!==undefined)st[k]=S.s[k]});return JSON.stringify({v:6,app:"qarz-daftar-pro",saved:Date.now(),profile:S.p,customers:S.c,trash:ld("qdp6_trash",[]),items:ld("qdp6_items",[]),settings:st,sup:ld("qdp6_sup",[]),memo:ld("qdp6_memo",[]),qa:ld("qdp6_qa",null)})};
+const bkData=()=>{const st={};SKEYS.forEach(k=>{if(S.s[k]!==undefined)st[k]=S.s[k]});return JSON.stringify({v:6,app:"qarz-daftar-pro",saved:Date.now(),profile:S.p,customers:S.c,trash:ld("qdp6_trash",[]),items:ld("qdp6_items",[]),settings:st,sup:ld("qdp6_sup",[]),memo:ld("qdp6_memo",[]),qa:ld("qdp6_qa",null),tr2:ld("qdp6_tr2",[]),kas:ld("qdp6_kas",[])})};
 function bkI(){const b=Number(lg(K.bk)||0);$("bkInfo").textContent=b?"Oxirgi zaxira: "+fd(b):"Hali zaxira olinmagan. Zaxirani Telegram’dagi “Saqlangan xabarlar”ga yuborib qo’ying."}
 async function bkDone(){ls(K.bk,String(Date.now()));bkI();rd()}
 $("bkShare").onclick=async()=>{const t=bkData();
@@ -505,13 +507,13 @@ function restore(txt){
   let d;try{d=JSON.parse(txt)}catch(e){return toast("Matn noto’g’ri formatda!",1)}
   const arr=Array.isArray(d)?d:d&&d.customers;if(!Array.isArray(arr))return toast("Mijozlar ro’yxati topilmadi!",1);
   ask(`${arr.length} ta mijoz tiklanadi. Hozirgi ma’lumot almashtiriladi. Davom etasizmi?`,()=>{
-    try{localStorage.setItem("qdp6_snap",lg(K.c)||"[]")}catch(e){}S.c=arr.map(norm);if(Array.isArray(d.trash))sv(K.tr,d.trash.slice(0,500).map(x=>Object.assign(norm(x),{del:Number(x.del)||Date.now(),why:["paid","del","off"].includes(x.why)?x.why:"del"})));if(d.profile){S.p=Object.assign(S.p,d.profile);if(S.p.shopName)S.p.shop=S.p.shopName;if(!/^data:image\//.test(S.p.photo||""))S.p.photo="";S.p.shop=String(S.p.shop||"Mening do’konim");sv(K.p,S.p)}
+    try{if(window.__snap)window.__snap(lg(K.c)||"[]");else localStorage.setItem("qdp6_snap",lg(K.c)||"[]")}catch(e){}CBAD=null;S.c=arr.map(norm);if(Array.isArray(d.trash))sv(K.tr,d.trash.map(x=>Object.assign(norm(x),{del:Number(x.del)||Date.now(),why:["paid","del","off"].includes(x.why)?x.why:"del"})));if(d.profile){S.p=Object.assign(S.p,d.profile);if(S.p.shopName)S.p.shop=S.p.shopName;if(!/^data:image\//.test(S.p.photo||""))S.p.photo="";S.p.shop=String(S.p.shop||"Mening do’konim");sv(K.p,S.p)}
     if(Array.isArray(d.items)){ITM=cleanItems(d.items);sv(K.it,ITM);itRender();itChips()}
     try{const o=d.settings;if(o&&typeof o==="object"){const B=k=>{if(typeof o[k]==="boolean")S.s[k]=o[k]};["snow","big","snd","vib","ntf","cim"].forEach(B);
       if(["auto","light","dark"].includes(o.theme))S.s.theme=o.theme;if([1,3,10].includes(o.lock))S.s.lock=o.lock;if(["soft","firm","short","own","strict"].includes(o.tone))S.s.tone=o.tone;if(Number.isFinite(o.od))S.s.od=Math.max(7,Math.min(999,o.od|0));if(["strict","same"].includes(o.ltone))S.s.ltone=o.ltone;
       if(typeof o.msg==="string")S.s.msg=o.msg.slice(0,500);if(["off","ask","auto"].includes(o.rcp))S.s.rcp=o.rcp;sv(K.s,S.s);
       if(["UZS","RUB","USD"].includes(o.cc))setCur(o.cc);if(["uz","ru","en"].includes(o.lang))setLang(o.lang);ap();zm();fill()}}catch(e){}
-    try{if(Array.isArray(d.sup))sv("qdp6_sup",d.sup.filter(x=>x&&typeof x.name==="string").slice(0,300).map(supNorm));if(Array.isArray(d.memo))sv("qdp6_memo",d.memo.filter(x=>x&&typeof x.t==="string").slice(0,500));if(d.qa&&typeof d.qa==="object")sv("qdp6_qa",d.qa);if(typeof d.settings==="object"&&d.settings&&Number.isFinite(d.settings.dmax))sset("dmax",Math.max(0,Math.min(999,d.settings.dmax|0)))}catch(e){}
+    try{if(Array.isArray(d.sup))sv("qdp6_sup",d.sup.filter(x=>x&&typeof x.name==="string").map(supNorm));if(Array.isArray(d.memo))sv("qdp6_memo",d.memo.filter(x=>x&&typeof x.t==="string"));if(Array.isArray(d.tr2))sv("qdp6_tr2",d.tr2.filter(x=>x&&x.k));if(Array.isArray(d.kas))sv("qdp6_kas",d.kas.filter(x=>x&&x.a>0&&(x.t==="s"||x.t==="x")));if(d.qa&&typeof d.qa==="object")sv("qdp6_qa",d.qa);if(typeof d.settings==="object"&&d.settings&&Number.isFinite(d.settings.dmax))sset("dmax",Math.max(0,Math.min(999,d.settings.dmax|0)))}catch(e){}
     save();look();rd();cl("sp");toast("Tiklandi!")})}
 $("restBtn").onclick=()=>restore($("rest").value);
 $("restFile").onchange=async e=>{const f=e.target.files[0];if(f)restore(await f.text());e.target.value=""};
@@ -1018,7 +1020,7 @@ function fmExtra(){return{limit:num($("flim").value)}}
 /* --- Xavf tekshiruvi: limit va muammoli mijoz --- */
 function riskMsg(c,a,lim){
   const limit=lim!=null?lim:(c&&c.limit)||0,nb=(c?bal(c):0)+a,p=[];
-  if(c&&(tagInfo(c)||{}).t==="bad")p.push(trs(`⚠️ “${c.name}” muammoli mijoz hisoblanadi, ehtiyot bo’ling.`));
+  if(c){const ts=trust(c);if(ts.s<=2)p.push(T3(`⚠️ “${c.name}”ning ishonch darajasi past: ${ts.s}/5. ${ts.r}.`,`⚠️ У «${c.name}» низкий уровень доверия: ${ts.s}/5. ${ts.r}.`,`⚠️ “${c.name}” has a low trust level: ${ts.s}/5. ${ts.r}.`))}
   if(limit&&nb>limit)p.push(trs(`🎯 Qarz limiti ${fm(limit)}, yozgandan keyin qarz ${fm(nb)} bo’ladi.`));
   return p.length?p.join(" ")+" "+trs("Baribir yozamizmi?"):""}
 let riskOK=false;
@@ -1145,7 +1147,8 @@ K.it="qdp6_items";
 const cleanItems=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.n==="string"&&x.n.trim()).slice(0,24).map(x=>({n:x.n.trim().slice(0,30),p:Math.max(0,Math.min(1e9,Math.round((Number(x.p)||0)*100)/100))}));
 ITM=cleanItems(ld(K.it,[]));
 /* Qarz yoshi: eng eski yopilmagan qarz necha kunlik (to'lovlar eng eski qarzdan boshlab yopadi) */
-function debtAge(c){const tx=c.txs.slice().sort((a,b)=>a.d-b.d);let paid=tx.filter(t=>t.t!=="d").reduce((s,t)=>s+t.a,0);
+const DAGC=new WeakMap();function debtAge(c){const a=c.txs,g=txSig(a)+"|"+Math.floor(Date.now()/36e5),h=DAGC.get(a);if(h&&h.g===g)return h.v;const v=debtAge0(c);DAGC.set(a,{g,v});return v}
+function debtAge0(c){const tx=c.txs.slice().sort((a,b)=>a.d-b.d);let paid=tx.filter(t=>t.t!=="d").reduce((s,t)=>s+t.a,0);
   for(const t of tx){if(t.t!=="d")continue;if(paid>=t.a){paid-=t.a;continue}return Math.max(0,Math.floor((Date.now()-t.d)/DAY))}return 0}
 function lastPay(c){return c.txs.reduce((m,t)=>t.t==="p"&&t.d>m?t.d:m,0)}
 const daysSince=iso=>Math.floor((Date.now()-new Date(iso+"T00:00:00").getTime())/DAY);
@@ -1398,7 +1401,7 @@ const NQ=["📵 Ko’tarmadi","🤝 To’lashga va’da berdi","⏳ Keyinroq ber
 $("dh").insertAdjacentHTML("afterend","<div id='dnB'><div style='font-weight:800;margin-bottom:8px'>📝 Izohlar va qo’ng’iroqlar</div><div id='dnQ' style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px'>"+NQ.map((q,i)=>`<button type='button' class='chip' data-nq='${i}'>${q}</button>`).join("")+"</div><div style='display:flex;gap:6px;margin-bottom:8px'><input id='dnI' class='in' maxlength='300' placeholder='Izoh yozing...' style='flex:1;min-width:0'><button type='button' class='btn p' id='dnAdd' aria-label='Izoh qo’shish'>+</button></div><div id='dnL' style='max-height:220px;overflow-y:auto'></div></div>");
 function noteAdd(c,t,auto){t=String(t||"").trim().slice(0,300);if(!c||!t)return false;const now=Date.now(),l=Array.isArray(c.notes)?c.notes:[];
   if(auto&&l[0]&&l[0].t===t&&now-l[0].d<120000)return false;
-  c.notes=[{id:uid(),d:now,t,a:auto?1:0},...l].slice(0,100);return save()}
+  c.notes=[{id:uid(),d:now,t,a:auto?1:0},...l].slice(0,2000);return save()}
 function dnRender(c){const l=(c&&c.notes)||[];
   $("dnL").innerHTML=l.length?l.map(n=>`<div class="tx"><div style="min-width:0;flex:1"><div style="font-weight:600;white-space:pre-wrap;word-break:break-word">${esc(n.t)}</div><div class="sub">${fd(n.d)}</div></div><button type="button" class="x" style="width:28px;height:28px;font-size:13px;flex-shrink:0" data-nd="${esc(n.id)}" aria-label="O’chirish">✕</button></div>`).join(""):"<div class='sub'>Hali izoh yo’q</div>"}
 $("dnB").addEventListener("click",e=>{const c=find(S.id);if(!c)return;
@@ -1466,6 +1469,10 @@ hidUI();afbUI();
 
 /* ===== TIL (uz / ru / en) VA VALYUTA ===== */
 const DSRC=[
+["💰 Kassa","💰 Касса","💰 Cash book"],
+["Kassa (savdo va xarajat)","Касса (продажи и расходы)","Cash book (sales and expenses)"],
+["📤 Boshqa ilova","📤 Другое приложение","📤 Other app"],
+["↩️ Kechagi holatga qaytarish","↩️ Вернуть вчерашнее состояние","↩️ Go back to yesterday’s state"],
 ["Qarz to’liq yopildi! Mijoz «Barcha mijozlar»da qoladi","Долг полностью погашен! Клиент остаётся во «Всех клиентах»","Debt fully paid! The customer stays in “All customers”"],
 ["Qarzi kechildi. Mijoz «Barcha mijozlar»da qoladi","Долг прощён. Клиент остаётся во «Всех клиентах»","Debt forgiven. The customer stays in “All customers”"],
 ["Mijoz Chiqitdonga o’tadi va istalgan vaqt qaytarib olish mumkin. Davom etasizmi?","Клиент переместится в Корзину, его можно вернуть в любое время. Продолжить?","The customer moves to the Trash and can be restored any time. Continue?"],
@@ -2081,6 +2088,8 @@ function xlsxBytes(){const L=XL[LG]||XL.uz,R=v=>DEC()?r2(v):Math.round(v||0),sm=
   const sh=[xSheet(L.c,r1,[5,24,17,15,15,15,12,12,12,12,17,17,15,30],tot),xSheet(L.t,r2r,[17,24,17,11,15,30,13]),xSheet(L.z,r3,[24,17,18,22,15])],SN=L.s.slice();
   const sup=ld("qdp6_sup",[]).filter(x=>x&&Array.isArray(x.txs));if(sup.length){const H4={uz:["Ta’minotchi","Telefon","Mening qarzim","Muddat","Oxirgi harakat"],ru:["Поставщик","Телефон","Мой долг","Срок","Последнее действие"],en:["Supplier","Phone","I owe","Due date","Last activity"]}[LG]||["Ta’minotchi","Telefon","Mening qarzim","Muddat","Oxirgi harakat"];
     sh.push(xSheet(H4,sup.map(x=>[x.name,x.phone||"",R(supBal(x)),D(x.due),fd(x.updated||x.created||0)]),[26,17,16,12,17]));SN.push({uz:"Mening qarzlarim",ru:"Мои долги",en:"My debts"}[LG]||"Mening qarzlarim")}
+  const kas=ld("qdp6_kas",[]).filter(x=>x&&x.a>0);if(kas.length){const H5={uz:["Sana","Turi","Summa","Izoh"],ru:["Дата","Тип","Сумма","Заметка"],en:["Date","Type","Amount","Note"]}[LG]||["Sana","Turi","Summa","Izoh"],TY={uz:["Savdo","Xarajat"],ru:["Продажа","Расход"],en:["Sale","Expense"]}[LG]||["Savdo","Xarajat"];
+    sh.push(xSheet(H5,kas.slice().sort((a,b)=>b.d-a.d).map(x=>[fd(x.d),x.t==="s"?TY[0]:TY[1],R(x.t==="s"?x.a:-x.a),x.n||""]),[17,12,16,30]));SN.push({uz:"Kassa",ru:"Касса",en:"Cash book"}[LG]||"Kassa")}
   const NS="http://schemas.openxmlformats.org/";
   const files=[{n:"[Content_Types].xml",d:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`+sh.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")+`<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
     {n:"_rels/.rels",d:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
@@ -2479,13 +2488,13 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 </style>`);
 /* --- Chiqitdon: o'chirilgan har bir narsa (yozuv, ta'minotchi, eslatma) --- */
 const KTR2="qdp6_tr2";
-function tr2Add(o){try{const a=ld(KTR2,[]);a.unshift(Object.assign({id:uid(),del:Date.now()},o));sv(KTR2,a.slice(0,2000))}catch(e){}}
+function tr2Add(o){try{const a=ld(KTR2,[]);a.unshift(Object.assign({id:uid(),del:Date.now()},o));sv(KTR2,a)}catch(e){}}
 /* Eski versiyada to'laganlar Chiqitdonga ketardi: ularni ro'yxatga qaytaramiz */
 try{if(lg("qdp6_m7")!=="1"){const t=ld(K.tr,[]),back=t.filter(x=>x&&(x.why==="paid"||x.why==="off")),rest=t.filter(x=>!(x&&(x.why==="paid"||x.why==="off")));
   if(back.length){back.forEach(x=>{if(!S.c.some(c=>c.id===x.id)){const c=norm(x);delete c.del;delete c.why;S.c.push(c)}});if(save())sv(K.tr,rest)}ls("qdp6_m7","1")}}catch(e){}
 trash=function(){const t=ld(K.tr,[]),t2=ld(KTR2,[]);
   const lab=c=>c.why==="paid"?"✅ "+T3("Qarzini to’lagan","Погасил долг","Paid off"):c.why==="off"?"🧹 "+T3("Qarzi kechilgan","Долг прощён","Debt forgiven"):"🗑 "+T3("O’chirilgan","Удалён","Deleted");
-  const k2=x=>x.k==="tx"?(x.tx.t==="d"?"➕ "+T3("Qarz yozuvi","Запись долга","Debt entry"):"💵 "+T3("To’lov yozuvi","Запись оплаты","Payment entry"))+" · "+esc(x.name)+" · "+fm(x.tx.a):x.k==="stx"?"📦 "+T3("Mening qarzim yozuvi","Запись моего долга","My debt entry")+" · "+esc(x.name)+" · "+fm(x.tx.a):x.k==="sup"?"📦 "+T3("Ta’minotchi","Поставщик","Supplier")+" · "+esc(x.name):"📝 "+T3("Eslatma","Заметка","Note")+" · "+esc(x.name);
+  const k2=x=>x.k==="tx"?(x.tx.t==="d"?"➕ "+T3("Qarz yozuvi","Запись долга","Debt entry"):"💵 "+T3("To’lov yozuvi","Запись оплаты","Payment entry"))+" · "+esc(x.name)+" · "+fm(x.tx.a):x.k==="stx"?"📦 "+T3("Mening qarzim yozuvi","Запись моего долга","My debt entry")+" · "+esc(x.name)+" · "+fm(x.tx.a):x.k==="sup"?"📦 "+T3("Ta’minotchi","Поставщик","Supplier")+" · "+esc(x.name):x.k==="kas"?"💰 "+T3("Kassa yozuvi","Запись кассы","Cash entry")+" · "+esc(x.name)+" · "+fm(x.kas.a):"📝 "+T3("Eslatma","Заметка","Note")+" · "+esc(x.name);
   $("trBox").innerHTML=`<div class='sub' data-nt style='margin-bottom:8px;line-height:1.5'>${T3("O’chirilgan narsalar shu yerda turadi va <b>o’zidan hech qachon o’chmaydi</b>. Qaytarishingiz yoki butunlay o’chirishingiz mumkin.","Удалённое хранится здесь и <b>никогда не удаляется само</b>. Можно вернуть или удалить навсегда.","Deleted items stay here and are <b>never removed by themselves</b>. You can restore them or delete them for good.")}</div>`+
    `<div class='trs2' data-nt>👥 ${T3("Mijozlar","Клиенты","Customers")} (${t.length})</div>`+
    (t.map(c=>`<div class='tx' style='flex-wrap:wrap'><div style='min-width:0;flex:1'><div style='font-weight:700'>${esc(c.name)}</div><div class='sub' data-nt>${lab(c)} · ${fd(c.del||0)}</div><div class='sub' data-nt>${T3("Qarzi","Долг","Balance")}: ${fm(bal(c))}</div></div><div style='display:flex;gap:6px'><button class='btn s p' data-rs='${esc(c.id)}'>↩️ Qaytarish</button><button class='btn s d' data-pd='${esc(c.id)}' aria-label='Butunlay o’chirish'>❌</button></div></div>`).join("")||`<div class='sub' data-nt>${T3("Bo’sh","Пусто","Empty")}</div>`)+
@@ -2499,6 +2508,7 @@ $("trBox").addEventListener("click",e=>{const r=e.target.closest("[data-r2]"),p=
   else if(x.k==="stx"){const l=supAll(),s2=l.find(y=>y.id===x.sid);if(!s2)return toast(T3("Avval ta’minotchini qaytaring","Сначала верните поставщика","Restore the supplier first"),1);if(!s2.txs.some(t=>t.id===x.tx.id))s2.txs.push(x.tx);supSave(l);ok=true}
   else if(x.k==="sup"){const l=supAll();if(!l.some(y=>y.id===x.sup.id))l.unshift(x.sup);supSave(l);ok=true}
   else if(x.k==="memo"){const l=ld("qdp6_memo",[]);if(!l.some(y=>y.id===x.memo.id))l.unshift(x.memo);ok=sv("qdp6_memo",l)}
+  else if(x.k==="kas"){const l=ld("qdp6_kas",[]);if(!l.some(y=>y.id===x.kas.id))l.unshift(x.kas);ok=sv("qdp6_kas",l)}
   if(ok){a.splice(i,1);sv(KTR2,a);rd();trash();toast(T3("Qaytarildi","Возвращено","Restored"))}},true);
 /* --- Bosh ekran: "Muddati yaqin" va "Bugungi yakun" tugma bo'lib, alohida sahifada ochiladi --- */
 TT.up="⏰ Muddati yaqin";TT.day="📅 Bugungi yakun";
@@ -2610,7 +2620,7 @@ let IBT=null;
 async function idbSnap(){try{if(!S.c.length&&!ld(K.tr,[]).length)return;const d=bkData();await IDB.set("last",{t:Date.now(),d});await IDB.set("day-"+today(),{t:Date.now(),d});
   const ks=(await IDB.keys()).filter(k=>/^day-/.test(k)).sort();for(const k of ks.slice(0,Math.max(0,ks.length-14)))await IDB.del(k);ls("qdp6_ibt",String(Date.now()))}catch(e){}}
 const idbSoon=()=>{clearTimeout(IBT);IBT=setTimeout(idbSnap,2500)};
-{const _sv=sv;sv=(k,v)=>{const r=_sv(k,v);if(r&&/^qdp6_(c|trash|tr2|sup|memo|p|items|qa)$/.test(k))idbSoon();return r}}
+{const _sv=sv;sv=(k,v)=>{const r=_sv(k,v);if(r&&/^qdp6_(c|trash|tr2|sup|memo|p|items|qa|kas)$/.test(k))idbSoon();return r}}
 /* Ma'lumot yo'qolgan bo'lsa: ichki zaxiradan qaytarish taklifi */
 async function idbCheck(){try{if(S.c.length||ld(K.tr,[]).length)return;const x=await IDB.get("last");if(!x||!x.d)return;const o=JSON.parse(x.d);const n=(o.customers||[]).length;if(!n)return;
   ask(T3(`Telefonda avvalgi daftar nusxasi topildi: ${n} ta mijoz (${fd(x.t)}). Uni qaytaraymi?`,`Найдена прежняя копия тетради: ${n} клиентов (${fd(x.t)}). Восстановить?`,`An earlier copy of your ledger was found: ${n} customers (${fd(x.t)}). Restore it?`),()=>{try{restore(x.d)}catch(e){}})}catch(e){}}
@@ -2652,6 +2662,250 @@ try{const fix=(a,re,v)=>{const u=a[2].uz||[];for(let i=0;i<u.length;i++)if(re.te
     fix(a,/tiklash kodini yangilaysiz/,{uz:"Menyu › Xavfsizlik: kirish kodini (PIN) almashtirasiz va tiklash parolini o’zgartirasiz.",ru:"Меню › Безопасность: смена кода входа (PIN) и пароля восстановления.",en:"Menu › Security: change the access code (PIN) and the recovery password."});
     fix(a,/Chiqitdon: qarzini to’liq to’lagan/,{uz:"Menyu › Chiqitdon: o’chirilgan mijozlar, yozuvlar, ta’minotchilar va eslatmalar shu yerda turadi va o’zidan hech qachon o’chmaydi. Qarzini to’lagan mijoz esa «Barcha mijozlar»da qoladi.",ru:"Меню › Корзина: удалённые клиенты, записи, поставщики и заметки хранятся здесь и никогда не удаляются сами. Клиент, погасивший долг, остаётся во «Всех клиентах».",en:"Menu › Trash: deleted customers, entries, suppliers and notes stay here and are never removed by themselves. A customer who paid off stays in “All customers”."});
     fix(a,/Qarz to’liq yopilsa, mijoz ro’yxatdan chiqib/,{uz:"Qarz to’liq yopilsa, mijoz «Qarzdorlar»dan chiqadi, lekin «Barcha mijozlar»da qoladi. To’lov «Bugun to’landi» va hisobotlarda hisoblanadi.",ru:"Когда долг погашен, клиент уходит из «Должников», но остаётся во «Всех клиентах». Оплата учитывается в «Оплачено сегодня» и отчётах.",en:"When a debt is fully paid, the customer leaves “Debtors” but stays in “All customers”. The payment counts in “Paid today” and reports."})})}catch(e){}
+
+
+/* ===== 8-bosqich: ma'lumot xavfsizligi va barqarorlik ===== */
+/* A) Kunlik nusxa endi ichki zaxirada (telefon xotirasi 2 barobar kam band bo'ladi) */
+window.__snap=x=>{IDB.set("snap",{t:Date.now(),d:x}).catch(()=>{})};
+(async()=>{try{const o=lg("qdp6_snap");if(o){await IDB.set("snap",{t:Date.now(),d:o});localStorage.removeItem("qdp6_snap")}}catch(e){}})();
+document.querySelectorAll("button").forEach(b=>{if(b.textContent.trim()==="↩️ Kechagi holatga qaytarish"||b.textContent.trim()===trs("↩️ Kechagi holatga qaytarish"))b.onclick=async()=>{let x=null;try{x=await IDB.get("snap")}catch(e){}const s=x&&x.d||lg("qdp6_snap");
+  if(!s)return toast(T3("Hali avto-zaxira yo’q","Автокопии пока нет","No auto-backup yet"),1);
+  ask(T3(`Daftar ${x&&x.t?fd(x.t)+" dagi":"oxirgi"} holatga qaytariladi. Hozirgi holat Chiqitdonga emas, ichki zaxiraga saqlanadi. Davom etasizmi?`,`Тетрадь вернётся к состоянию ${x&&x.t?fd(x.t):"последней копии"}. Текущее состояние сохранится во внутренней копии. Продолжить?`,`The ledger goes back to ${x&&x.t?fd(x.t):"the last copy"}. The current state is kept in the internal copy. Continue?`),async()=>{try{const arr=JSON.parse(s);try{await IDB.set("before-undo",{t:Date.now(),d:bkData()})}catch(e){}S.c=arr.map(norm);save();rd();cl("sp");toast(T3("Qaytarildi!","Восстановлено!","Restored!"))}catch(e){toast(T3("Zaxira buzilgan","Копия повреждена","The copy is damaged"),1)}})}});
+/* B) Xotira to'lsa: ma'lumot ichki zaxiraga yoziladi, yo'qolmaydi */
+let QFULL=false;
+{const _sv=sv;sv=(k,v)=>{let r=false;try{localStorage.setItem(k,JSON.stringify(v));r=true}catch(e){r=false}
+  if(r){if(k===K.c&&lg("qdp6_cfb")){try{localStorage.removeItem("qdp6_cfb");IDB.del("cfb").catch(()=>{})}catch(e){}QFULL=false;qBan()}if(/^qdp6_(c|trash|tr2|sup|memo|p|items|qa|kas)$/.test(k))idbSoon();return true}
+  if(/^qdp6_(c|trash|tr2|sup|memo|p|items|qa|s|kas)$/.test(k)){const js=JSON.stringify(v);
+    IDB.set("fb-"+k,{t:Date.now(),v}).then(()=>{let done=false;try{localStorage.removeItem(k);localStorage.setItem(k,js);done=true}catch(e){}
+      try{const f=JSON.parse(lg("qdp6_cfb")||"{}");if(done)delete f[k];else f[k]=Date.now();if(Object.keys(f).length)localStorage.setItem("qdp6_cfb",JSON.stringify(f));else localStorage.removeItem("qdp6_cfb")}catch(e){}}).catch(()=>{});
+    if(!QFULL){QFULL=true;qBan()}idbSoon();return true}
+  return _sv(k,v)}}
+document.querySelector(".stats").insertAdjacentHTML("beforebegin","<div class='card' id='qBan' data-nt style='display:none;margin-bottom:12px;border-color:var(--rd)'></div>");
+function qBan(){const e=$("qBan");if(!e)return;e.style.display=QFULL?"block":"none";if(!QFULL)return;
+  e.innerHTML=`<div style='font-size:14px;line-height:1.5'>⚠️ <b>${T3("Ilova xotirasi to’ldi","Память приложения заполнена","The app’s storage is full")}</b><br>${T3("Ma’lumotlaringiz yo’qolmaydi: ular ichki zaxiraga yozilyapti. Joy bo’shatish uchun zaxira oling va keraksiz mijoz rasmlarini o’chiring.","Данные не потеряются: они пишутся во внутреннюю копию. Чтобы освободить место, сделайте резервную копию и удалите ненужные фото клиентов.","Your data is safe: it’s being written to the internal copy. To free space, make a backup and remove unneeded customer photos.")}</div><button type='button' class='btn p s' id='qBk' style='margin-top:8px'>💾 ${T3("Zaxira olish","Резервная копия","Back up")}</button>`;
+  $("qBk").onclick=()=>openSec("bk")}
+/* Yuklashda: oxirgi yozuv ichki zaxirada bo'lsa, o'shani olamiz */
+async function fbLoad(){try{const f=JSON.parse(lg("qdp6_cfb")||"{}");const ks=Object.keys(f);if(!ks.length)return;let ch=false;
+  for(const k of ks){const x=await IDB.get("fb-"+k);if(!x)continue;
+    if(k===K.c&&Array.isArray(x.v)){S.c=x.v.map(norm);ch=true}else if(k===K.s&&x.v&&typeof x.v==="object"){Object.assign(S.s,x.v)}else if(k===K.p&&x.v&&typeof x.v==="object"){S.p=Object.assign(S.p,x.v)}
+    else{try{localStorage.setItem(k,JSON.stringify(x.v))}catch(e){}}}
+  QFULL=true;qBan();if(ch){CBAD=null;rd()}}catch(e){}finally{if(CBAD==="fb")CBAD=null}}
+/* C) Buzilgan ma'lumot: nusxasini saqlab, ichki zaxiradan qaytarishni taklif qilamiz */
+async function badCheck(){if(!CBAD||CBAD==="fb")return;try{await IDB.set("bad-"+Date.now(),CBAD)}catch(e){}
+  let x=null;try{x=await IDB.get("last")}catch(e){}
+  if(x&&x.d){ask(T3(`Daftar faylida xato topildi. Oxirgi ichki zaxirani (${fd(x.t)}) qaytaraymi? Buzilgan fayl ham saqlab qo’yildi.`,`В файле тетради найдена ошибка. Восстановить последнюю внутреннюю копию (${fd(x.t)})? Повреждённый файл тоже сохранён.`,`The ledger file has an error. Restore the last internal copy (${fd(x.t)})? The damaged file was kept too.`),()=>{try{restore(x.d)}catch(e){}})}
+  else toast(T3("Daftar faylida xato bor. Zaxira faylidan tiklang (Zaxira nusxa › Tiklash)","Ошибка в файле тетради. Восстановите из резервной копии","The ledger file has an error. Restore from a backup file"),1)}
+/* D) Ilova ikki oynada ochilsa: o'zgarish boshqa oynaga ham o'tadi, ustma-ust yozilmaydi */
+window.addEventListener("storage",e=>{if(!e.key)return;try{
+  if(e.key===K.c&&e.newValue){S.c=JSON.parse(e.newValue).map(norm);rd();if($("dm").classList.contains("open")){if(find(S.id))od(S.id);else cl("dm")}}
+  else if(e.key===K.p&&e.newValue){S.p=Object.assign(S.p,JSON.parse(e.newValue))}
+  else if(e.key===K.s&&e.newValue){Object.assign(S.s,JSON.parse(e.newValue))}
+  else if(/^qdp6_(trash|tr2|sup|memo)$/.test(e.key))rd()}catch(x){}});
+/* Ilova yopilayotganda oxirgi holat albatta yoziladi */
+const flushAll=()=>{try{if(S.c&&(S.c.length||!CBAD))save()}catch(e){}try{idbSnap()}catch(e){}};
+window.addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushAll()});
+try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.addListener)A.addListener("pause",flushAll)}catch(e){}
+setTimeout(()=>{fbLoad();badCheck()},300);
+{const _sl=setLang;setLang=l=>{_sl(l);try{qBan()}catch(e){}}}
+
+
+/* ===== 9-bosqich: Telegram, chek, oylik hisobot, ishonch, ovoz, kassa ===== */
+document.head.insertAdjacentHTML("beforeend",`<style>
+.trs{font-weight:800;letter-spacing:1px}.trs i{font-style:normal;color:#f59e0b}.trs u{text-decoration:none;color:var(--mu)}
+.tsb{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;margin-left:6px;background:color-mix(in srgb,#f59e0b 18%,transparent);color:#b45309}.tsb.lo{background:color-mix(in srgb,#ef4444 18%,transparent);color:#dc2626}
+#micBtn{flex:none;width:60px;max-width:60px;margin:0;padding:0;border-radius:18px;font-size:24px;display:none}#micBtn.on{animation:mp 1s infinite;background:#ef4444;color:#fff}
+@keyframes mp{50%{transform:scale(1.07)}}
+.kt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.kt>div{background:var(--c2);border:1px solid var(--bd);border-radius:14px;padding:10px;text-align:center}.kt b{display:block;font-size:17px;margin-top:4px}
+.kseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+#voiceM .vt{background:var(--c2);border:1px solid var(--bd);border-radius:14px;padding:12px;font-size:16px;line-height:1.5;margin:10px 0;min-height:48px}
+#rcpChip{display:none}
+</style>`);
+/* ---------- 6) ISHONCH REYTINGI ---------- */
+function trust(c){if(!c||!Array.isArray(c.txs))return{s:3,r:T3("Ma’lumot yo’q","Нет данных","No data")};
+  const ds=c.txs.filter(t=>t.t==="d"),ps=c.txs.filter(t=>t.t==="p"),tk=ds.reduce((x,t)=>x+t.a,0),tp=ps.reduce((x,t)=>x+t.a,0),b=bal(c);
+  if(c.txs.some(t=>t.t==="w"&&t.k==="lost"))return{s:1,r:T3("Ilgari qarzi undirilmagan","Раньше долг не вернул","Did not repay before")};
+  if(ds.length<2&&!ps.length&&(b<=0||debtAge(c)<30)&&!(c.due&&c.due<today()))return{s:3,r:T3("Yangi mijoz","Новый клиент","New customer")};
+  let s=5;const r=[];
+  if(b>0){const age=debtAge(c),lp=lastPay(c),since=lp?Math.floor((Date.now()-lp)/DAY):9999;
+    if(age>=90){s-=2;r.push(T3(`qarziga ${age} kun bo’ldi`,`долгу ${age} дн.`,`debt is ${age} days old`))}else if(age>=45){s-=1;r.push(T3(`qarziga ${age} kun bo’ldi`,`долгу ${age} дн.`,`debt is ${age} days old`))}
+    if(since>=30&&age>=30){s-=1;r.push(T3(`${since>=9999?"hech":since+" kundan beri"} to’lov qilmagan`,since>=9999?"ни разу не платил":`не платил ${since} дн.`,since>=9999?"never paid":`no payment for ${since} days`))}
+    if(c.due&&c.due<today()){const od=daysSince(c.due);s-=od>=60?3:od>=14?2:1;r.push(T3(`muddati ${od} kun o’tgan`,`срок прошёл ${od} дн. назад`,`${od} days overdue`))}
+    if(c.promise&&c.promise<today()){s-=1;r.push(T3("va’dasini bajarmagan","не сдержал обещание","broke a promise"))}}
+  if(tk>0&&ds.length>=3){const pr=tp/tk;if(pr>=0.8&&b<=0)r.unshift(T3("qarzlarini to’liq yopib boradi","всегда закрывает долги","always pays off"));else if(pr<0.3&&b>0&&debtAge(c)>30){s-=1;r.push(T3("olganining oz qismini to’lagan","вернул малую часть","paid back little"))}}
+  s=Math.max(1,Math.min(5,s));if(!r.length)r.push(s>=4?T3("o’z vaqtida to’laydi","платит вовремя","pays on time"):"");
+  return{s,r:r.filter(Boolean).join(", ").replace(/^./,x=>x.toUpperCase())}}
+const stars=n=>`<span class='trs'><i>${"★".repeat(n)}</i><u>${"★".repeat(5-n)}</u></span>`;
+/* mijoz tafsilotida */
+{const _od=od;od=id=>{_od(id);const c=find(id);if(!c)return;const ts=trust(c);
+  $("di").insertAdjacentHTML("afterbegin",`<div data-nt style='margin-bottom:4px'>${T3("Ishonch","Доверие","Trust")}: ${stars(ts.s)} <b>${ts.s}/5</b> <span class='sub'>· ${esc(ts.r)}</span></div>`);tgUI(c)}}
+/* ro'yxatda */
+{const _r=rd;rd=()=>{_r();document.querySelectorAll("#list .top2[data-o]").forEach(el=>{const c=find(el.dataset.o),cn=el.querySelector(".cn");if(!c||!cn||cn.querySelector(".tsb")||c.txs.length<2)return;const s2=trust(c).s;if(s2>=4&&bal(c)<=0)return;
+  cn.insertAdjacentHTML("beforeend",`<span class='tsb${s2<=2?" lo":""}' data-nt>★${s2}</span>`)})}}
+/* qarz yozish formasida mavjud mijoz tanlansa */
+$("fn").closest(".fl").insertAdjacentHTML("beforeend","<div id='fTrust' class='sub' data-nt style='margin-top:6px;display:none'></div>");
+function fTrustUI(){const e=$("fTrust");if(!e)return;let c=null;try{if(pk&&!pk.tr)c=find(pk.id);else{const n=$("fn").value.trim().toLowerCase();if(n)c=S.c.find(x=>x.name.trim().toLowerCase()===n)}}catch(x){}
+  if(!c||S.ed){e.style.display="none";return}const ts=trust(c);e.style.display="block";e.innerHTML=`${T3("Ishonch","Доверие","Trust")}: ${stars(ts.s)} <b>${ts.s}/5</b> · ${esc(ts.r)} · ${T3("qarzi","долг","owes")} <b>${fm(Math.max(0,bal(c)))}</b>`}
+["input","change"].forEach(ev=>$("fn").addEventListener(ev,()=>setTimeout(fTrustUI,30)));document.addEventListener("click",e=>{if(e.target.closest("#fm"))setTimeout(fTrustUI,40)});
+{const _o=ofm;ofm=id=>{_o(id);setTimeout(fTrustUI,30)}}
+/* ---------- 1) TELEGRAM ORQALI ESLATMA ---------- */
+const isNat=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const tgU=u=>String(u||"").trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"").replace(/[^A-Za-z0-9_]/g,"").slice(0,32);
+function tgSend(text,user){const u=tgU(user),t=encodeURIComponent(text);
+  if(u&&u.length>=5)return go(`https://t.me/${u}?text=${t}`);
+  go(isNat()?`tg://msg?text=${t}`:`https://t.me/share/url?url=${t}`)}
+function tgUI(c){const box=$("di").querySelector("div[style*='flex-wrap']");if(!box||box.querySelector("[data-tg]"))return;const b=bal(c);
+  const sh=box.querySelector("[data-sh]");if(sh)sh.textContent=trs("📤 Boshqa ilova");
+  if(b>0)box.insertAdjacentHTML("afterbegin",`<button class='btn s' data-tg='1' data-nt>✈️ Telegram</button>`);
+  box.insertAdjacentHTML("beforeend",`<button class='btn s' data-tgu='1' data-nt>${c.tg?"✈️ @"+esc(c.tg):"✈️ "+T3("Telegram username","Telegram username","Telegram username")}</button>`)}
+$("di").addEventListener("click",e=>{const c=find(S.id);if(!c)return;
+  if(e.target.closest("[data-tg]")){c.rem=Date.now();save();tgSend(buildMsg(c),c.tg)}
+  else if(e.target.closest("[data-tgu]")){tguOpen(c)}});
+document.body.insertAdjacentHTML("beforeend",`<div id='tguM' class='mb' style='z-index:130'><div class='md' data-nt style='max-width:400px'><div class='mh'><span id='tguT'></span><button type='button' class='x' data-x='tguM'>✕</button></div><div id='tguB'></div></div></div>`);
+function tguOpen(c){$("tguT").textContent="✈️ "+c.name;$("tguB").innerHTML=`<div class='sub' style='line-height:1.5;margin-bottom:10px'>${T3("Mijozning Telegram username’ini yozsangiz, eslatma to’g’ridan-to’g’ri uning chatida ochiladi. Bilmasangiz, bo’sh qoldiring: Telegram ochilgach, mijozni o’zingiz tanlaysiz.","Если указать username клиента в Telegram, напоминание откроется прямо в его чате. Если не знаете, оставьте пустым: выберете клиента в Telegram сами.","Enter the customer’s Telegram username and reminders open straight in their chat. If you don’t know it, leave it empty and pick the customer in Telegram yourself.")}</div>
+  <div class='fl'><label>Telegram username</label><input id='tguI' class='in' maxlength='40' placeholder='@username' value='${esc(c.tg?"@"+c.tg:"")}' autocapitalize='off' autocomplete='off'></div><button type='button' class='btn p' id='tguS' style='width:100%'>${T3("Saqlash","Сохранить","Save")}</button>`;
+  $("tguS").onclick=()=>{const v=tgU($("tguI").value);if(v&&v.length<5)return toast(T3("Username kamida 5 belgi bo’ladi","Username — минимум 5 символов","A username has at least 5 characters"),1);c.tg=v;c.updated=c.updated||Date.now();save();cl("tguM");od(c.id);toast(T3("Saqlandi!","Сохранено!","Saved!"))};op("tguM")}
+/* norm: tg maydoni saqlansin */
+
+/* ommaviy eslatmada Telegram tugmasi */
+{const _br=bqRender;bqRender=()=>{_br();if(BI>=BQ.length)return;const s2=$("bqSend");if(!s2||$("bqTg"))return;s2.insertAdjacentHTML("afterend",`<button type='button' class='btn s' id='bqTg' data-nt>✈️ Telegram</button>`)}}
+$("bqb").addEventListener("click",e=>{if(!e.target.closest("#bqTg"))return;const c=BQ[BI];if(!c)return;const l=find(c.id);if(l){l.rem=Date.now();save()}tgSend(buildMsg(c),c.tg);BQ_T=Date.now();BQ_N++;BI++;bqRender()});
+/* bulk: telefoni yo'q, lekin Telegram'i bor mijozlar ham */
+{const _bb=$("bulkBtn").onclick;$("bulkBtn").onclick=()=>{_bb();try{const add=S.c.filter(c=>needRem(c)&&!c.phone&&c.tg);if(add.length&&$("bq").classList.contains("open")){BQ.push(...add);bqRender()}}catch(e){}}}
+/* ---------- 3) MIJOZGA CHEK ---------- */
+function rcpCanvas(c,t){const W=720,H=960,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d"),F="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif";
+  const ac=(getComputedStyle(document.documentElement).getPropertyValue("--ac")||"").trim()||"#10b981",idx=c.txs.indexOf(t),after=bal({txs:c.txs.slice(idx<0?0:idx)});
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle=ac;g.fillRect(0,0,W,14);
+  g.fillStyle="#0f172a";g.textAlign="center";g.font="800 40px "+F;g.fillText(fitT(g,S.p.shop||"Qarz Daftar",W-60),W/2,90);
+  g.fillStyle="#64748b";g.font="500 24px "+F;let y=128;if(S.p.addr){g.fillText(fitT(g,S.p.addr,W-60),W/2,y);y+=34}if(S.p.tel){g.fillText(S.p.tel,W/2,y);y+=34}
+  y+=10;g.strokeStyle="#cbd5e1";g.setLineDash([10,8]);g.lineWidth=2;g.beginPath();g.moveTo(40,y);g.lineTo(W-40,y);g.stroke();g.setLineDash([]);
+  y+=60;g.fillStyle="#0f172a";g.font="800 36px "+F;g.fillText(t.t==="d"?T3("QARZ CHEKI","ЧЕК ДОЛГА","DEBT RECEIPT"):t.t==="p"?T3("TO’LOV CHEKI","ЧЕК ОПЛАТЫ","PAYMENT RECEIPT"):T3("CHEK","ЧЕК","RECEIPT"),W/2,y);
+  y+=40;g.fillStyle="#64748b";g.font="500 24px "+F;g.fillText(fd(t.d),W/2,y);g.textAlign="left";
+  const row=(l,v,col,big)=>{y+=big?70:56;g.fillStyle="#64748b";g.font="500 26px "+F;g.fillText(l,40,y);g.textAlign="right";g.fillStyle=col||"#0f172a";g.font=(big?"800 40px ":"700 28px ")+F;g.fillText(fitT(g,v,W-300),W-40,y);g.textAlign="left"};
+  y+=20;row(T3("Mijoz","Клиент","Customer"),c.name);
+  if(t.n)row(t.t==="d"?T3("Nima oldi","Что взял","Items"):T3("Izoh","Заметка","Note"),t.n);
+  row(t.t==="d"?T3("Qarz summasi","Сумма долга","Debt amount"):T3("To’langan","Оплачено","Paid"),(t.t==="d"?"+":"−")+fm(t.a),t.t==="d"?"#dc2626":"#16a34a",true);
+  y+=30;g.strokeStyle="#cbd5e1";g.setLineDash([10,8]);g.beginPath();g.moveTo(40,y);g.lineTo(W-40,y);g.stroke();g.setLineDash([]);
+  row(T3("Qolgan qarz","Остаток долга","Balance left"),fm(Math.max(0,after)),after>0?"#dc2626":"#16a34a",true);
+  if(after>0&&c.due)row(T3("To’lash muddati","Срок оплаты","Pay by"),fdd(c.due));
+  const k=typeof mainCard==="function"?mainCard():null;if(after>0&&k&&S.s.cim!==false)row(T3("Karta","Карта","Card"),cFmt(k.n));
+  y+=90;g.textAlign="center";g.fillStyle="#0f172a";g.font="700 30px "+F;g.fillText(after>0?T3("Rahmat! Qarzni o’z vaqtida qaytaring.","Спасибо! Верните долг вовремя.","Thank you! Please repay on time."):T3("Rahmat! Qarzingiz yo’q.","Спасибо! Долгов нет.","Thank you! Nothing owed."),W/2,y);
+  g.fillStyle="#94a3b8";g.font="500 20px "+F;g.fillText("Qarz Daftar Pro",W/2,H-30);g.textAlign="left";return cv}
+function rcpShare(cid,tid){const c=find(cid);if(!c)return;const t=c.txs.find(x=>x.id===tid);if(!t)return;shareCanvas(rcpCanvas(c,t),`chek-${c.name.replace(/[^\p{L}\p{N}]+/gu,"-").slice(0,20)||"mijoz"}-${fd(t.d).split(" ")[0]}.png`)}
+/* tarixda har yozuvda 🧾 */
+{const _od=od;od=id=>{_od(id);$("dh").querySelectorAll("[data-dt]").forEach(b=>{if(b.parentElement.querySelector("[data-rc]"))return;b.insertAdjacentHTML("beforebegin",`<button type="button" class="x" style="width:28px;height:28px;font-size:12px" data-rc="${b.dataset.dt}" aria-label="Chek">🧾</button>`)})}}
+$("dh").addEventListener("click",e=>{const b=e.target.closest("[data-rc]");if(!b)return;e.stopPropagation();rcpShare(S.id,b.dataset.rc)},true);
+/* yozgandan keyin: pastdagi oynada "Chek yuborish" */
+$("undoBtn").insertAdjacentHTML("beforebegin","<button type='button' class='btn s' id='rcpChip' data-nt></button>");let LTX=null;
+{const _t=toast;toast=(m,er)=>{const before=LTX;_t(m,er);try{if(er)return;let best=null;S.c.forEach(c=>{const t=c.txs[0];if(t&&(t.t==="d"||t.t==="p")&&Date.now()-t.d<4000&&(!best||t.d>best.t.d))best={c,t}});
+  const ch=$("rcpChip");if(best&&$("undo").classList.contains("show")){LTX={cid:best.c.id,tid:best.t.id};ch.textContent="🧾 "+T3("Chek","Чек","Receipt");ch.style.display="inline-flex"}else{ch.style.display="none"}}catch(x){}}}
+$("rcpChip").onclick=e=>{e.stopPropagation();if(LTX)rcpShare(LTX.cid,LTX.tid)};
+/* ---------- 9) KASSA DAFTARI ---------- */
+TT.kas="💰 Kassa";const KK="qdp6_kas";let KP="d",KT="s";
+document.querySelector('#dr [data-sec="sup"]').insertAdjacentHTML("afterend","<button class='di' data-sec='kas'><span class='ic' style='background:rgba(16,185,129,.2)'>💰</span>Kassa (savdo va xarajat)</button>");
+$("sp").querySelector(".spb").insertAdjacentHTML("beforeend","<div class='card' data-s='kas' id='kasCard' data-nt></div>");
+const kasAll=()=>ld(KK,[]).filter(x=>x&&x.a>0);
+function kasRange(p){const z=new Date();z.setHours(0,0,0,0);if(p==="d")return z.getTime();if(p==="w")return z.getTime()-6*DAY;const m=new Date(z);m.setDate(1);return m.getTime()}
+function kasSum(st,en){let s=0,x=0;kasAll().forEach(k=>{if(k.d>=st&&(!en||k.d<en)){if(k.t==="s")s+=k.a;else x+=k.a}});return{s,x,f:s-x}}
+function kasRender(){const st=kasRange(KP),r=kasSum(st),l=kasAll().filter(k=>k.d>=st).sort((a,b)=>b.d-a.d),qa=qaList?qaList():[];
+  $("kasCard").innerHTML=`<div class='sub' style='line-height:1.5;margin-bottom:10px'>${T3("Kunlik savdo va xarajatni yozib boring. Qarzlardan alohida turadi. Kun oxirida foyda ko’rinadi.","Записывайте продажи и расходы за день. Хранится отдельно от долгов. В конце дня видна прибыль.","Record daily sales and expenses. Kept apart from debts. See your profit at the end of the day.")}</div>
+  <div class='kseg chips'>${[["d",T3("Bugun","Сегодня","Today")],["w",T3("7 kun","7 дней","7 days")],["m",T3("Shu oy","Этот месяц","This month")]].map(([k,n])=>`<button type='button' class='chip${KP===k?" on":""}' data-kp='${k}'>${n}</button>`).join("")}</div>
+  <div class='kt'><div><span class='sub'>${T3("Savdo","Продажи","Sales")}</span><b class='grn'>${fm(r.s)}</b></div><div><span class='sub'>${T3("Xarajat","Расходы","Expenses")}</span><b class='red'>${fm(r.x)}</b></div><div><span class='sub'>${T3("Foyda","Прибыль","Profit")}</span><b style='color:${r.f>=0?"var(--gr,#16a34a)":"var(--rd,#ef4444)"}'>${fm(r.f)}</b></div></div>
+  <div class='kseg chips' style='grid-template-columns:1fr 1fr'><button type='button' class='chip${KT==="s"?" on":""}' data-kt='s'>➕ ${T3("Savdo","Продажа","Sale")}</button><button type='button' class='chip${KT==="x"?" on":""}' data-kt='x'>➖ ${T3("Xarajat","Расход","Expense")}</button></div>
+  <div class='fl'><label>${T3("Summa","Сумма","Amount")} (${esc(curLabel())})</label><input id='kasA' class='in' inputmode='${DEC()?"decimal":"numeric"}' placeholder='0'><div class='qchips' style='margin-top:6px'>${qa.map(v=>`<button type='button' class='qc' data-ka='${v}'>+${fm(v).replace(/ (so’m|сум|UZS|₽)$/,"")}</button>`).join("")}</div></div>
+  <div class='fl'><label>${T3("Izoh (ixtiyoriy)","Заметка (необязательно)","Note (optional)")}</label><input id='kasN' class='in' maxlength='120' placeholder='${KT==="s"?T3("Masalan: kunlik savdo","Например: выручка за день","E.g. daily sales"):T3("Masalan: ijara, svet, tovar","Например: аренда, свет, товар","E.g. rent, power, stock")}'></div>
+  <button type='button' class='btn p' id='kasS' style='width:100%'>${T3("Saqlash","Сохранить","Save")}</button>
+  <div style='margin-top:14px'>${l.length?l.slice(0,200).map(k=>`<div class='tx'><div style='min-width:0'><div style='font-weight:700'>${k.t==="s"?"➕ "+T3("Savdo","Продажа","Sale"):"➖ "+T3("Xarajat","Расход","Expense")}${k.n?" · "+esc(k.n):""}</div><div class='sub'>${fd(k.d)}</div></div><div style='display:flex;align-items:center;gap:6px'><b class='${k.t==="s"?"grn":"red"}'>${k.t==="s"?"+":"−"}${fm(k.a)}</b><button type='button' class='x' style='width:28px;height:28px;font-size:13px' data-kd='${esc(k.id)}' aria-label='O’chirish'>✕</button></div></div>`).join(""):`<div class='sub' style='text-align:center;padding:12px'>${T3("Bu davrda yozuv yo’q","Записей за этот период нет","No entries in this period")}</div>`}</div>`;
+  $("kasA").addEventListener("input",e=>{e.target.value=mfmt(e.target.value)})}
+$("kasCard").addEventListener("click",e=>{const p=e.target.closest("[data-kp]"),t=e.target.closest("[data-kt]"),qa=e.target.closest("[data-ka]"),dl=e.target.closest("[data-kd]");
+  if(p){KP=p.dataset.kp;kasRender();return}
+  if(t){const a=$("kasA").value,n=$("kasN").value;KT=t.dataset.kt;kasRender();$("kasA").value=a;$("kasN").value=n;return}
+  if(qa){$("kasA").value=mfmt(String((num($("kasA").value)||0)+Number(qa.dataset.ka)));return}
+  if(e.target.closest("#kasS")){const a=num($("kasA").value);if(!a||a<=0)return toast(T3("Summani kiriting!","Введите сумму!","Enter the amount!"),1);
+    const l=ld(KK,[]);l.unshift({id:uid(),t:KT,a:DEC()?r2(a):Math.round(a),n:$("kasN").value.trim().slice(0,120),d:Date.now()});if(sv(KK,l)){fx("ok");kasRender();try{homeTiles();dayRender()}catch(x){}toast(T3("Saqlandi!","Сохранено!","Saved!"))}return}
+  if(dl)ask(T3("Bu kassa yozuvi Chiqitdonga o’tadi. Davom etasizmi?","Запись кассы переместится в Корзину. Продолжить?","This cash entry moves to the Trash. Continue?"),()=>{const l=ld(KK,[]),k=l.find(x=>x.id===dl.dataset.kd);if(!k)return;tr2Add({k:"kas",name:k.t==="s"?T3("Savdo","Продажа","Sale"):T3("Xarajat","Расход","Expense"),kas:k});sv(KK,l.filter(x=>x.id!==k.id));kasRender()})});
+{const _os=openSec;openSec=n=>{_os(n);if(n==="kas")kasRender()}}
+/* Bugungi yakunda kassa ham */
+{const _dr=dayRender;dayRender=()=>{_dr();try{const r=kasSum(kasRange("d"));if(!r.s&&!r.x)return;const b=$("dayBox");if(!b||b.querySelector("[data-kas]"))return;b.insertAdjacentHTML("beforeend",`<div class='tx' data-kas data-nt><span>💰 ${T3("Kassa: savdo / xarajat","Касса: продажи / расходы","Cash: sales / expenses")}</span><b><span class='grn'>${fm(r.s)}</span> / <span class='red'>${fm(r.x)}</span></b></div>`)}catch(e){}}}
+/* ---------- 4) OYLIK HISOBOT ---------- */
+function monStats(y,m){const st=new Date(y,m,1).getTime(),en=new Date(y,m+1,1).getTime();let d=0,p=0,nd=0,np=0,nc=0;const per={};
+  S.c.forEach(c=>{if(c.created>=st&&c.created<en)nc++;c.txs.forEach(t=>{if(t.d>=st&&t.d<en){if(t.t==="d"){d+=t.a;nd++;per[c.id]=(per[c.id]||0)+t.a}else if(t.t==="p"){p+=t.a;np++}}})});
+  const endBal=S.c.reduce((s,c)=>s+Math.max(0,bal({txs:c.txs.filter(t=>t.d<en)})),0),top=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,v])=>({c:find(id),v})).filter(x=>x.c);
+  const k=kasSum(st,en);return{st,en,d,p,nd,np,nc,endBal,top,k}}
+const MN={uz:["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],ru:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],en:["January","February","March","April","May","June","July","August","September","October","November","December"]};
+let MSEL=null;
+function monText(y,m){const s=monStats(y,m),L=(MN[LG]||MN.uz)[m]+" "+y;
+  return [`📊 ${S.p.shop||"Qarz Daftar"} — ${T3("oylik hisobot","месячный отчёт","monthly report")}: ${L}`,`${T3("Berilgan qarz","Выдано в долг","Debt given")}: ${fm(s.d)} (${s.nd})`,`${T3("Qaytgan to’lov","Получено оплат","Payments received")}: ${fm(s.p)} (${s.np})`,`${T3("Yangi mijozlar","Новые клиенты","New customers")}: ${s.nc}`,`${T3("Oy oxirida qolgan qarz","Долг на конец месяца","Debt at month end")}: ${fm(s.endBal)}`,
+    ...(s.k.s||s.k.x?[`💰 ${T3("Kassa","Касса","Cash book")}: ${T3("savdo","продажи","sales")} ${fm(s.k.s)}, ${T3("xarajat","расходы","expenses")} ${fm(s.k.x)}, ${T3("foyda","прибыль","profit")} ${fm(s.k.f)}`]:[]),
+    ...(s.top.length?[T3("Eng ko’p qarz olganlar:","Больше всех взяли в долг:","Took the most on credit:"),...s.top.map((x,i)=>`${i+1}. ${x.c.name}: ${fm(x.v)}`)]:[])].join("\n")}
+function monCard(){const z=new Date(),opts=[];for(let i=0;i<12;i++){const d=new Date(z.getFullYear(),z.getMonth()-i,1);opts.push([d.getFullYear(),d.getMonth()])}
+  if(!MSEL)MSEL=opts[z.getDate()<=5?1:0].join("-");const [y,m]=MSEL.split("-").map(Number),s=monStats(y,m);
+  return `<div class='card' id='monCard' data-nt style='margin-top:12px'><div style='font-weight:800;margin-bottom:8px'>🗓 ${T3("Oylik hisobot","Месячный отчёт","Monthly report")}</div>
+  <select id='monSel' class='in' style='margin-bottom:10px'>${opts.map(([a,b])=>`<option value='${a}-${b}'${MSEL===a+"-"+b?" selected":""}>${(MN[LG]||MN.uz)[b]} ${a}</option>`).join("")}</select>
+  <div class="tx"><span>${T3("Berilgan qarz","Выдано в долг","Debt given")} · ${s.nd}</span><b class="red">${fm(s.d)}</b></div><div class="tx"><span>${T3("Qaytgan to’lov","Получено оплат","Payments received")} · ${s.np}</span><b class="grn">${fm(s.p)}</b></div>
+  <div class="tx"><span>${T3("Yangi mijozlar","Новые клиенты","New customers")}</span><b>${s.nc}</b></div><div class="tx"><span>${T3("Oy oxirida qolgan qarz","Долг на конец месяца","Debt at month end")}</span><b class="red">${fm(s.endBal)}</b></div>
+  ${s.k.s||s.k.x?`<div class="tx"><span>💰 ${T3("Kassa foydasi","Прибыль по кассе","Cash profit")}</span><b>${fm(s.k.f)}</b></div>`:""}
+  <div style='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap'><button type='button' class='btn p' id='monTg' style='flex:1'>✈️ Telegram</button><button type='button' class='btn s' id='monCp'>📋 ${T3("Nusxa","Копировать","Copy")}</button></div></div>`}
+{const _rp=rep;rep=function(){_rp();try{const o=$("monCard");if(o)o.remove();$("repBox").insertAdjacentHTML("beforeend",monCard())}catch(e){}}}
+$("repBox").addEventListener("change",e=>{if(e.target.id==="monSel"){MSEL=e.target.value;$("monCard").outerHTML=monCard()}});
+$("repBox").addEventListener("click",e=>{if(!MSEL)return;const [y,m]=MSEL.split("-").map(Number);if(e.target.closest("#monTg"))tgSend(monText(y,m));else if(e.target.closest("#monCp"))cpy(monText(y,m))});
+/* oyning 1-3 kunlari: o'tgan oy hisoboti tayyor */
+$("ban").insertAdjacentHTML("afterend","<div class='card' id='monBan' data-nt style='display:none;margin-bottom:12px;align-items:center;gap:10px;justify-content:space-between'></div>");
+function monBan(){const e=$("monBan"),z=new Date(),key="qdp6_mb"+z.getFullYear()+"-"+z.getMonth();if(!e)return;if(z.getDate()>3||!S.c.length||lg(key)){e.style.display="none";return}
+  const p=new Date(z.getFullYear(),z.getMonth()-1,1);e.style.display="flex";e.innerHTML=`<div style='font-size:14px;line-height:1.45'>🗓 ${T3(`${(MN.uz)[p.getMonth()]} oyi hisoboti tayyor.`,`Отчёт за ${(MN.ru)[p.getMonth()].toLowerCase()} готов.`,`The ${(MN.en)[p.getMonth()]} report is ready.`)}</div><div style='display:flex;gap:6px'><button type='button' class='btn p s' id='monGo'>${T3("Ko’rish","Открыть","Open")}</button><button type='button' class='btn s' id='monX'>✕</button></div>`;
+  $("monGo").onclick=()=>{MSEL=p.getFullYear()+"-"+p.getMonth();ls(key,"1");openSec("rep");monBan()};$("monX").onclick=()=>{ls(key,"1");monBan()}}
+/* ---------- 7) OVOZ BILAN QARZ YOZISH ---------- */
+const SRw=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SRn=()=>{try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SpeechRecognition}catch(e){return null}};
+const voiceOk=()=>!!(SRn()||SRw);
+const UZN={nol:0,bir:1,ikki:2,uch:3,"to’rt":4,tort:4,besh:5,olti:6,yetti:7,sakkiz:8,"to’qqiz":9,toqqiz:9,"o’n":10,on:10,yigirma:20,"o’ttiz":30,ottiz:30,qirq:40,ellik:50,oltmish:60,yetmish:70,sakson:80,"to’qson":90,toqson:90,
+  один:1,одна:1,два:2,две:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10,двадцать:20,тридцать:30,сорок:40,пятьдесят:50,шестьдесят:60,семьдесят:70,восемьдесят:80,девяносто:90,сто:100,двести:200,триста:300,четыреста:400,пятьсот:500,шестьсот:600,семьсот:700,восемьсот:800,девятьсот:900,
+  one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const MULT={yuz:100,hundred:100,ming:1e3,тысяча:1e3,тысячи:1e3,тысяч:1e3,thousand:1e3,k:1e3,million:1e6,mln:1e6,миллион:1e6,миллиона:1e6,миллионов:1e6};
+const vnorm=t=>String(t).toLowerCase().replace(/[‘’ʻʼ`']/g,"’").replace(/o’|oʻ/g,"o’").replace(/g’/g,"g’").replace(/(\d)[ .,](?=\d{3}\b)/g,"$1");
+function vParse(text){let w=vnorm(text).replace(/[,.!?]/g," ").split(/\s+/).filter(Boolean);let i0=-1,i1=-1,total=0,cur=0,seen=false;
+  for(let i=0;i<w.length;i++){let x=w[i],num0=null;const m=x.match(/^(\d+(?:[.,]\d+)?)(k|ming)?$/);
+    if(m){num0=parseFloat(m[1].replace(",","."));if(m[2])num0*=1e3}else if(x in UZN)num0=UZN[x];
+    if(num0!=null){if(!seen)i0=i;seen=true;i1=i;cur+=num0;continue}
+    if(seen&&x in MULT){i1=i;const k=MULT[x];if(k===100){cur=(cur||1)*100}else{total+=(cur||1)*k;cur=0}continue}
+    if(seen)break}
+  const amount=total+cur;let pay=false;const PAYW=/^(to’ladi|toladi|to’lov|berdi|qaytardi|оплатил|оплата|заплатил|вернул|paid|payment)$/;
+  const rest=i1>=0?w.slice(i1+1):[],pre=i0>=0?w.slice(0,i0):w.slice();
+  const cl=a=>a.filter(x=>{if(PAYW.test(x)){pay=true;return false}return !/^(so’m|som|sum|сум|сумов|rubl|рубл\S*|dollar\S*|\$|qarz|qarzga|долг|в|на|debt|for|ga)$/.test(x)});
+  let nm=cl(pre),it=cl(rest);if(nm.length){nm[nm.length-1]=nm[nm.length-1].replace(/(ga|ka|qa|ge|у|ю|е)$/,"")}
+  const name=nm.join(" ").trim(),item=it.join(" ").trim();
+  let c=null;if(name){const n=name.toLowerCase(),L=S.c.filter(x=>x.name.toLowerCase().startsWith(n)||x.name.toLowerCase().split(/\s+/)[0]===n.split(/\s+/)[0]);if(L.length===1)c=L[0];else if(L.length>1)c=L.find(x=>x.name.toLowerCase()===n)||null}
+  return{name:name?name.replace(/(^|\s)\S/g,x=>x.toUpperCase()):"",amount,item,pay,c}}
+document.body.insertAdjacentHTML("beforeend",`<div id='voiceM' class='mb' style='z-index:130'><div class='md' data-nt style='max-width:420px'><div class='mh'><span>🎤 ${T3("Ovoz bilan yozish","Голосовой ввод","Voice entry")}</span><button type='button' class='x' data-x='voiceM'>✕</button></div><div id='vB'></div></div></div>`);
+let VREC=null;
+function vUI(state,txt,p){const ex=T3("Masalan: «Akmalga ellik ming non» yoki «Botir o’ttiz ming to’ladi»","Например: «Акмалю пятьдесят тысяч хлеб» или «Ботир оплатил тридцать тысяч»","E.g. “Akmal fifty thousand bread” or “Botir paid thirty thousand”");
+  $("vB").innerHTML=state==="listen"?`<div style='text-align:center;font-size:44px'>🎤</div><div style='text-align:center;font-weight:800'>${T3("Gapiring…","Говорите…","Speak…")}</div><div class='sub' style='text-align:center;margin-top:6px'>${ex}</div>`:
+   state==="err"?`<div class='sub' style='line-height:1.5'>${txt}</div><div class='sub' style='margin-top:8px'>${ex}</div><button type='button' class='btn p' id='vAgain' style='width:100%;margin-top:12px'>🎤 ${T3("Qayta gapirish","Сказать снова","Speak again")}</button>`:
+   `<div class='sub'>${T3("Eshitildi","Распознано","Heard")}:</div><div class='vt'>${esc(txt)}</div>
+    <div class="tx"><span>${T3("Mijoz","Клиент","Customer")}</span><b>${esc(p.c?p.c.name:p.name||"—")}${p.c?" ✓":p.name?" ("+T3("yangi","новый","new")+")":""}</b></div>
+    <div class="tx"><span>${p.pay?T3("To’lov","Оплата","Payment"):T3("Qarz","Долг","Debt")}</span><b class='${p.pay?"grn":"red"}'>${p.amount?fm(p.amount):"—"}</b></div>
+    ${p.item?`<div class="tx"><span>${T3("Nima","Что","What")}</span><b>${esc(p.item)}</b></div>`:""}
+    <div class='sub' style='margin:8px 0'>${T3("Keyingi oynada tekshirib, «Saqlash»ni bosasiz.","В следующем окне проверьте и нажмите «Сохранить».","Check it in the next window and tap Save.")}</div>
+    <div style='display:flex;gap:8px'><button type='button' class='btn s' id='vAgain'>🎤 ${T3("Qayta","Снова","Again")}</button><button type='button' class='btn p' id='vOk' style='flex:1'>${T3("Davom etish","Продолжить","Continue")}</button></div>`;
+  if(p)VLAST=p}
+let VLAST=null;
+async function voiceStart(){op("voiceM");vUI("listen");const lang=LG==="ru"?"ru-RU":LG==="en"?"en-US":"uz-UZ",done=t=>{const p=vParse(t);if(!p.amount&&!p.name)return vUI("err",T3("Tushunmadim: ","Не понял: ","Didn’t catch that: ")+esc(t));vUI("ok",t,p)};
+  const P=SRn();if(P){try{const pr=await P.requestPermissions();if(pr&&pr.speechRecognition&&pr.speechRecognition!=="granted")return vUI("err",T3("Mikrofonga ruxsat berilmadi.","Нет доступа к микрофону.","Microphone permission was denied."));
+      const r=await P.start({language:lang,maxResults:3,prompt:"Qarz Daftar Pro",partialResults:false,popup:true});const m=r&&r.matches&&r.matches[0];if(!m)return vUI("err",T3("Ovoz eshitilmadi.","Голос не распознан.","No speech heard."));return done(m)}catch(e){return vUI("err",T3("Ovozni tanib bo’lmadi.","Не удалось распознать.","Couldn’t recognise speech."))}}
+  if(!SRw)return vUI("err",T3("Bu qurilmada ovoz bilan yozish ishlamaydi.","На этом устройстве голосовой ввод недоступен.","Voice entry isn’t available on this device."));
+  try{if(VREC)VREC.abort()}catch(e){}const R=new SRw();VREC=R;R.lang=lang;R.interimResults=false;R.maxAlternatives=3;let got=false;
+  R.onresult=e=>{got=true;done(e.results[0][0].transcript)};R.onerror=e=>{got=true;vUI("err",e.error==="not-allowed"?T3("Mikrofonga ruxsat berilmadi.","Нет доступа к микрофону.","Microphone permission was denied."):e.error==="no-speech"?T3("Ovoz eshitilmadi.","Голос не услышан.","No speech heard."):T3("Ovozni tanib bo’lmadi.","Не удалось распознать.","Couldn’t recognise speech."))};
+  R.onend=()=>{$("micBtn").classList.remove("on");if(!got&&$("voiceM").classList.contains("open"))vUI("err",T3("Ovoz eshitilmadi.","Голос не услышан.","No speech heard."))};
+  try{R.start();$("micBtn").classList.add("on")}catch(e){vUI("err",T3("Ovozni tanib bo’lmadi.","Не удалось распознать.","Couldn’t recognise speech."))}}
+$("vB").addEventListener("click",e=>{if(e.target.closest("#vAgain"))return voiceStart();if(!e.target.closest("#vOk")||!VLAST)return;const p=VLAST;cl("voiceM");
+  if(p.c&&p.pay){otx(p.c.id,"p");if(p.amount)$("ta").value=mfmt(String(Math.min(p.amount,Math.max(0,bal(p.c)))));if(p.item)$("tn").value=p.item;return}
+  if(p.c&&!p.pay){otx(p.c.id,"d");if(p.amount)$("ta").value=mfmt(String(p.amount));if(p.item)$("tn").value=p.item;return}
+  ofm(null);if(p.name){$("fn").value=p.name;$("fn").dispatchEvent(new Event("input",{bubbles:true}))}if(p.amount){$("fa").value=mfmt(String(p.amount));$("fa").dispatchEvent(new Event("input",{bubbles:true}))}
+  const ni=$("fi");if(p.item&&ni){ni.value=p.item;ni.dispatchEvent(new Event("input",{bubbles:true}))}});
+{const dk=$("addBtn").parentElement,b=document.createElement("button");b.className="btn";b.id="micBtn";b.type="button";b.textContent="🎤";b.setAttribute("aria-label","Ovoz bilan yozish");b.onclick=voiceStart;$("addBtn").before(b);b.style.display=voiceOk()?"inline-flex":"none"}
+{const _r=rd;rd=()=>{_r();try{monBan()}catch(e){}}}
+{const _sl=setLang;setLang=l=>{_sl(l);try{monBan();if($("sp").classList.contains("open")&&!$("kasCard").classList.contains("nsh"))kasRender()}catch(e){}}}
+try{monBan()}catch(e){}
+try{HELP.push(["✨",{uz:"Yangi: Telegram, chek, kassa, oylik hisobot, ishonch, ovoz",ru:"Новое: Telegram, чек, касса, месячный отчёт, доверие, голос",en:"New: Telegram, receipt, cash book, monthly report, trust, voice"},{uz:["✈️ Telegram: mijoz sahifasida «✈️ Telegram»ni bossangiz, eslatma Telegram’da tayyor ochiladi. Mijozning username’ini yozib qo’ysangiz, to’g’ridan-to’g’ri uning chatiga boradi. SMS puli ketmaydi.","🧾 Chek: qarz yoki to’lov yozgandan keyin pastda «🧾 Chek» chiqadi. Tarixdagi har bir yozuvda ham 🧾 tugmasi bor. Chek rasm bo’lib Telegram yoki boshqa ilovaga yuboriladi.","💰 Kassa: menyuda «Kassa». Kunlik savdo va xarajatni yozasiz, Bugun / 7 kun / Shu oy uchun foyda ko’rinadi. Qarzlar bilan aralashmaydi.","🗓 Oylik hisobot: Hisobotlar bo’limining pastida. Oyni tanlab, Telegram’ga yuborasiz. Oyning 1–3 kunlari bosh ekranda eslatiladi.","⭐ Ishonch: har bir mijozga 1 dan 5 gacha yulduz. Uzoq to’lamagan, muddati o’tgan yoki va’dasini buzganlarda past bo’ladi. Past ishonchli mijozga qarz yozganda ilova ogohlantiradi.","🎤 Ovoz: pastdagi 🎤 tugmasini bosib «Akmalga ellik ming non» yoki «Botir o’ttiz ming to’ladi» deysiz. Ilova formani to’ldiradi, siz tekshirib «Saqlash»ni bosasiz."],ru:["✈️ Telegram: на странице клиента нажмите «✈️ Telegram», напоминание откроется в Telegram. Если указать username клиента, оно попадёт прямо в его чат. Без оплаты SMS.","🧾 Чек: после записи долга или оплаты внизу появится «🧾 Чек». У каждой записи в истории тоже есть 🧾. Чек отправляется картинкой.","💰 Касса: в меню «Касса». Записывайте продажи и расходы, прибыль видна за сегодня / 7 дней / месяц. Не смешивается с долгами.","🗓 Месячный отчёт: внизу раздела «Отчёты». Выберите месяц и отправьте в Telegram. В первые 3 дня месяца приложение напомнит.","⭐ Доверие: у каждого клиента от 1 до 5 звёзд. Низкое у тех, кто долго не платит, просрочил или нарушил обещание. При записи долга такому клиенту будет предупреждение.","🎤 Голос: нажмите 🎤 внизу и скажите «Акмалю пятьдесят тысяч хлеб». Приложение заполнит форму, вы проверите и нажмёте «Сохранить»."],en:["✈️ Telegram: tap “✈️ Telegram” on a customer’s page and the reminder opens in Telegram. Add the customer’s username to send it straight to their chat. No SMS cost.","🧾 Receipt: after saving a debt or payment, “🧾 Receipt” appears at the bottom. Every history entry has a 🧾 button too. The receipt is shared as an image.","💰 Cash book: “Cash book” in the menu. Record daily sales and expenses and see profit for today / 7 days / this month. Kept apart from debts.","🗓 Monthly report: at the bottom of Reports. Pick a month and send it to Telegram. In the first 3 days of a month the app reminds you.","⭐ Trust: every customer gets 1 to 5 stars. It is low for customers who don’t pay for a long time, are overdue or break promises. The app warns you before adding debt to them.","🎤 Voice: tap 🎤 at the bottom and say “Akmal fifty thousand bread”. The app fills in the form; check it and tap Save."]}]);helpRender()}catch(e){}
 
 LG=S.s.lang||"uz";document.documentElement.lang=LG;retranslateAll();helpRender();try{fpcName()}catch(e){}
 
