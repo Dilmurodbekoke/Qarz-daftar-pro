@@ -524,7 +524,7 @@ function snowGo(){
   cv.width=innerWidth;cv.height=innerHeight;
   if(!S.s.snow){cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,cv.width,cv.height);return}
   if(!fl.length)fl=Array.from({length:40},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.3+1,s:Math.random()+.5,d:Math.random()-.5}));
-  if(!raf)(function f(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle="rgba(255,255,255,.8)";cx.beginPath();
+  if(!raf)(function f(){cx.clearRect(0,0,cv.width,cv.height);if(!S.s.snow){raf=0;return}cx.fillStyle="rgba(255,255,255,.8)";cx.beginPath();
     fl.forEach(p=>{cx.moveTo(p.x,p.y);cx.arc(p.x,p.y,p.r,0,7);p.y+=p.s;p.x+=p.d;if(p.y>cv.height){p.y=-5;p.x=Math.random()*cv.width}});
     cx.fill();raf=S.s.snow?requestAnimationFrame(f):0})();
 }
@@ -655,11 +655,11 @@ $("lkm").onchange=e=>sset("lock",Number(e.target.value));
 function snowGo(){cv.width=innerWidth;cv.height=innerHeight;
   if(!S.s.snow){cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,cv.width,cv.height);return}
   if(fl.length<SN)fl=Array.from({length:SN},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.6+1,s:Math.random()*1.2+.5,a:Math.random()*6,w:Math.random()*.8+.3}));
-  if(!raf)(function f(){cx.clearRect(0,0,cv.width,cv.height);
+  if(!raf)(function f(){cx.clearRect(0,0,cv.width,cv.height);if(!S.s.snow){raf=0;return}
     const lt=S.s.theme==="light"||(S.s.theme==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);
     cx.fillStyle=lt?"rgba(90,140,200,.8)":"rgba(255,255,255,.9)";cx.beginPath();
     fl.forEach(p=>{p.a+=.02;p.x+=Math.sin(p.a)*p.w;p.y+=p.s;if(p.y>cv.height+5){p.y=-5;p.x=Math.random()*cv.width}cx.moveTo(p.x+p.r,p.y);cx.arc(p.x,p.y,p.r,0,7)});
-    cx.fill();raf=S.s.snow?requestAnimationFrame(f):0})()}
+    cx.fill();raf=S.s.snow?((window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?setTimeout(()=>requestAnimationFrame(f),30):requestAnimationFrame(f)):0})()}
 function soon(){let e=$("soon");if(!e){e=document.createElement("div");e.id="soon";e.className="card";e.style.cssText="display:none;margin-bottom:12px;font-size:13px;border-color:var(--wn)";$("ban").after(e)}
   const t0=today(),d3=new Date(Date.now()+3*DAY),t3=`${d3.getFullYear()}-${pad(d3.getMonth()+1)}-${pad(d3.getDate())}`;
   const l=S.c.filter(c=>bal(c)>0&&c.due&&c.due>=t0&&c.due<=t3).sort((a,b)=>a.due<b.due?-1:1);
@@ -711,7 +711,7 @@ $("trBox").onclick=e=>{const b=e.target.closest("[data-rs]");if(!b)return;const 
 const _os=openSec;openSec=n=>{_os(n);if(n==="trash")trash()};
 $("dx").onclick=()=>ask("Mijoz “Savat”ga o’tadi va istalgan vaqt qaytarib olinadi. Davom etasizmi?",()=>{const i=S.c.findIndex(c=>c.id===S.id);if(i<0)return;const c=S.c[i],t=ld(K.tr,[]);t.unshift(Object.assign({},c,{del:Date.now()}));if(!sv(K.tr,t))return;S.c.splice(i,1);if(save()){cl("dm");rd();toast("Savatga o’tkazildi")}else S.c.splice(i,0,c)});
 /* Ovoz, tebranish, teginish effekti; yangi qulayliklar */
-const SN=(navigator.hardwareConcurrency||4)<=4?40:70;
+const SN=((navigator.hardwareConcurrency||4)<=4?40:70)>>((window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?1:0);
 let AC=null;
 function fx(k){try{if(S.s.snd){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=k==="err"?"square":"sine";o.frequency.value=k==="ok"?980:k==="err"?220:680;g.gain.setValueAtTime(k==="err"?.05:.09,t);g.gain.exponentialRampToValueAtTime(.001,t+(k==="tap"?.045:.12));o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.13)}
   if(S.s.vib&&navigator.vibrate)navigator.vibrate(k==="err"?[30,40,30]:k==="ok"?15:8)}catch(e){}}
@@ -880,7 +880,7 @@ async function ntfSync(){const n=LN();if(!n||!S.s.ntf)return;try{
   for(let k=0;k<14;k++){const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+k,9,0,0);if(d<=now)continue;
     const ds=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
     const td=S.c.filter(c=>bal(c)>0&&c.due===ds),ov=S.c.filter(c=>bal(c)>0&&c.due&&c.due<ds);
-    if(td.length||ov.length){const pt=[];if(td.length)pt.push(`Bugun to’lov muddati: ${td.slice(0,3).map(c=>c.name).join(", ")}${td.length>3?" va yana "+(td.length-3)+" ta":""}`);if(ov.length)pt.push(`Muddati o’tgan: ${ov.length} ta`);list.push({id:1000+k,title:"Qarz Daftar Pro",body:pt.map(TL).join(". "),schedule:{at:d,allowWhileIdle:true}})}}
+    if(td.length||ov.length){const pt=[];if(td.length)pt.push(`Bugun to’lov muddati: ${td.slice(0,3).map(c=>c.name).join(", ")}${td.length>3?" va yana "+(td.length-3)+" ta":""}`);if(ov.length)pt.push(`Muddati o’tgan: ${ov.length} ta`);list.push({id:1000+k,title:"Qarz Daftar Pro",body:pt.map(TL).join(". "),largeBody:pt.map(TL).join("\n"),schedule:{at:d,allowWhileIdle:true}})}}
   for(let k=0;k<14;k++){const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+k,19,0,0);if(d.getDay()===0&&d>now&&S.c.length)list.push({id:2000+k,title:trs("Zaxira nusxa"),body:trs("Daftaringizni zaxiralashni unutmang"),schedule:{at:d,allowWhileIdle:true}})}
   if(list.length)await n.schedule({notifications:list})}catch(e){}}
 async function ntfBoot(){const n=LN();if(!n||!S.s.ntf||ntfBoot.d)return;ntfBoot.d=1;try{let p=await n.checkPermissions();if(p.display==="prompt"||p.display==="prompt-with-rationale")p=await n.requestPermissions();if(p.display==="granted")ntfSync()}catch(e){}}
@@ -1137,7 +1137,7 @@ ntfSync=async function(){const n=LN();if(!n||!S.s.ntf)return;try{
     const pt=[];if(td.length)pt.push(`Bugun to’lov muddati: ${td.slice(0,3).map(c=>c.name).join(", ")}${td.length>3?" va yana "+(td.length-3)+" ta":""}`);if(ov.length)pt.push(`Muddati o’tgan: ${ov.length} ta. Eslatma SMS yuboring`);
     const pd=pr.filter(c=>c.promise===ds);if(pd.length)pt.push(`Bugun to’lashga va’da qilganlar: ${pd.slice(0,3).map(c=>c.name).join(", ")}${pd.length>3?" va yana "+(pd.length-3)+" ta":""}`);
     {const d2=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),ds2=`${d2.getFullYear()}-${pad(d2.getMonth()+1)}-${pad(d2.getDate())}`,tm=S.c.filter(c=>bal(c)>0&&c.due===ds2);if(tm.length)pt.push(`Ertaga to’lov muddati: ${tm.slice(0,3).map(c=>c.name).join(", ")}${tm.length>3?" va yana "+(tm.length-3)+" ta":""}`)}
-    if(pt.length)list.push(Object.assign({id:1000+k,title:"Qarz Daftar Pro",body:pt.map(TL).join(". "),schedule:{at:d,allowWhileIdle:true}},ov.length?{extra:{go:"late"}}:{}))}
+    if(pt.length)list.push(Object.assign({id:1000+k,title:"Qarz Daftar Pro",body:pt.map(TL).join(". "),largeBody:pt.map(TL).join("\n"),schedule:{at:d,allowWhileIdle:true}},ov.length?{extra:{go:"late"}}:{}))}
   for(let k=0;k<14;k++){const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+k,21,0,0);if(d>now&&S.c.length)list.push({id:3000+k,title:trs("Qarz Daftar Pro"),body:trs("Bugungi yakunni ko’rib chiqing"),schedule:{at:d,allowWhileIdle:true}})}
   for(let k=0;k<14;k++){const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+k,19,0,0);if(d.getDay()===0&&d>now&&S.c.length)list.push({id:2000+k,title:trs("Zaxira nusxa"),body:trs("Daftaringizni zaxiralashni unutmang"),schedule:{at:d,allowWhileIdle:true}})}
   if(list.length)await n.schedule({notifications:list})}catch(e){}};
@@ -3265,6 +3265,12 @@ document.querySelector('[data-s="about"]').insertAdjacentHTML("afterend","<div c
 function pvAb(){$("pvAb").innerHTML=`<button type='button' class='btn s' id='pvAbB' style='width:100%'>🔒 ${T3("Maxfiylik siyosati","Политика конфиденциальности","Privacy policy")}</button>`;$("pvAbB").onclick=()=>pvOpen(true)}
 pvAb();{const _sl=setLang;setLang=l=>{_sl(l);try{pvAb();if($("pvc").classList.contains("on")&&!PVL)pvRender(PVF,PVRO)}catch(e){}}}
 if(!pvOk())pvOpen(false);setTimeout(()=>{try{pvAb();if($("pvc").classList.contains("on"))pvRender(PVF,PVRO)}catch(e){}},0);
+
+/* ===== 14-bosqich: APK tezligi va bildirishnomalar ===== */
+{const NAT=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());if(NAT){document.documentElement.classList.add("nat");
+  document.head.insertAdjacentHTML("beforeend","<style>.nat body{background-attachment:scroll!important}.nat body.hasbg .card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)!important}.nat .card,.nat .btn.tile,.nat .btn{box-shadow:0 1px 2px rgba(0,0,0,.08)!important}.nat .btn.p,.nat #addBtn{box-shadow:0 2px 6px rgba(5,150,105,.25)!important}.nat *{-webkit-tap-highlight-color:transparent}</style>");
+  if(S.s.ntf===undefined){S.s.ntf=true;sv(K.s,S.s)}}}
+document.head.insertAdjacentHTML("beforeend","<style>html{touch-action:manipulation}</style>");
 
 LG=S.s.lang||"uz";document.documentElement.lang=LG;retranslateAll();helpRender();try{fpcName()}catch(e){}
 

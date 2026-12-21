@@ -15,6 +15,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Imzo kalitini saqlash (yangi APK eskisining ustiga o'rnatilishi uchun)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: qdp-debug-keystore-v1
       - run: npm install
       - run: mkdir -p www && cp index.html privacy.html www/
       - run: npx cap add android
@@ -22,6 +27,11 @@ jobs:
         run: |
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <application#' android/app/src/main/AndroidManifest.xml
           grep -c "uses-permission" android/app/src/main/AndroidManifest.xml
+      - name: Ilova belgisi, ochilish rasmi va versiya
+        run: |
+          cp -r android-res/. android/app/src/main/res/
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4

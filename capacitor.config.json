@@ -1,8 +1,15 @@
 {
   "appId": "com.dilmurodbekoke.qarzdaftar",
-  "appName": "Qarz Daftar Pro",
+  "appName": "QARZ-DAFTAR-PRO",
   "webDir": "www",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_qd",
+      "iconColor": "#10B981"
+    }
   }
 }
