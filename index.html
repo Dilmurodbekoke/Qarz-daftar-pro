@@ -6,6 +6,16 @@
 <meta name="claude:search" content="Qarz Daftar Pro: do’konchilar uchun internetsiz ishlaydigan qarz daftari. Mijozlar qarzi va to’lovlarini yozish, qidirish, SMS eslatma, muddati o’tgan qarzlarni ajratish, PIN qulfi va zaxira nusxa. Qog’oz qarz daftari yoki debt ledger ilovasiga o’xshaydi.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#059669">
+<meta name="description" content="QARZ-DAFTAR-PRO: do‘konchilar uchun bepul qarz daftari. Qarz va to‘lovlar, SMS eslatma, Excel va PDF hisobot. Internetsiz ishlaydi, Android va iPhone uchun.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QARZ-DAFTAR-PRO">
+<meta property="og:title" content="QARZ-DAFTAR-PRO — do‘konchilar uchun bepul qarz daftari">
+<meta property="og:description" content="Qarz va to‘lovlar, SMS eslatma, Excel va PDF hisobot. Internetsiz ishlaydi. Android va iPhone’ga bepul o‘rnating.">
+<meta property="og:url" content="https://dilmurodbekoke.github.io/Qarz-daftar-pro/">
+<meta property="og:image" content="https://dilmurodbekoke.github.io/Qarz-daftar-pro/icons/banner.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3287,7 +3297,7 @@ document.head.insertAdjacentHTML("beforeend","<style>html{touch-action:manipulat
  const STD=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
  if(IOS){const _go=go;go=u=>_go(typeof u==="string"&&/^sms:/i.test(u)?u.replace("?body=","&body="):u)}
  if(!NAT&&location.protocol==="https:"&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
- if(!NAT&&!STD){
+ if(false&&!NAT&&!STD){
   const T={uz:{i:"📲 <b>iPhone’ga ilova qilib o‘rnating:</b> pastdagi <b>Ulashish</b> (⬆️) tugmasini bosing (ko‘rinmasa, avval <b>•••</b>) → <b>“Bosh ekranga qo‘shish”</b> (Add to Home Screen). Telegram ichida ochilgan bo‘lsa, avval <b>Safari’da oching</b>. Qarzlar o‘sha ilovada saqlanadi.",a:"📲 <b>Telefonga ilova qilib o‘rnating</b>, internetsiz ham ishlaydi.",b:"O‘rnatish",x:"Yopish"},
    ru:{i:"📲 <b>Установите как приложение:</b> нажмите <b>Поделиться</b> (⬆️) внизу (если не видно, сначала <b>•••</b>) → <b>«На экран «Домой»»</b>. Если открыто внутри Telegram, сначала <b>откройте в Safari</b>. Долги сохраняются в этом приложении.",a:"📲 <b>Установите как приложение</b>, работает и без интернета.",b:"Установить",x:"Закрыть"},
    en:{i:"📲 <b>Install as an app:</b> tap <b>Share</b> (⬆️) below (if hidden, tap <b>•••</b> first) → <b>“Add to Home Screen”</b>. If it opened inside Telegram, first <b>open it in Safari</b>. Your records are kept in that app.",a:"📲 <b>Install as an app</b>, works offline too.",b:"Install",x:"Close"}};
@@ -3482,7 +3492,7 @@ document.head.insertAdjacentHTML("beforeend","<style>html{touch-action:manipulat
   {id:"ios",p:1,on:()=>IOS&&!STD&&!NAT,
    t:()=>T("Ilovani bosh ekranga qo‘shing","Добавьте приложение на экран «Домой»","Add the app to your Home Screen"),
    d:()=>T("Safari’dagi sahifa ma’lumotini iPhone vaqt o‘tib o‘chirishi mumkin. Bosh ekrandagi ilovada daftar ishonchli saqlanadi.","Данные страницы в Safari iPhone со временем может удалить. В приложении на экране «Домой» тетрадь хранится надёжно.","iPhone may clear a Safari page’s data over time. In the Home Screen app your book is kept safely."),
-   f:()=>T("📲 Qanday qilinadi","📲 Как это сделать","📲 How to do it"),run:()=>{try{localStorage.removeItem("qdp6_inst")}catch(e){}toast(T("Pastdagi Ulashish ⬆️ (yoki •••) → “Bosh ekranga qo‘shish”","Поделиться ⬆️ (или •••) внизу → «На экран «Домой»»","Share ⬆️ (or •••) below → “Add to Home Screen”"))}},
+   f:()=>T("📲 Qanday qilinadi","📲 Как это сделать","📲 How to do it"),run:()=>{try{localStorage.removeItem("qdp6_inst2");if(window.__inPanel){window.__inPanel();return}}catch(e){}toast(T("Pastdagi Ulashish ⬆️ (yoki •••) → “Bosh ekranga qo‘shish”","Поделиться ⬆️ (или •••) внизу → «На экран «Домой»»","Share ⬆️ (or •••) below → “Add to Home Screen”"))}},
   {id:"ntf",p:2,on:()=>NAT&&!!LN()&&(!S.s.ntf||(NPERM&&NPERM!=="granted")),
    t:()=>T("Bildirishnomalar o‘chiq","Уведомления выключены","Notifications are off"),
    d:()=>T("Yoqsangiz, ilova muddati kelgan qarzlarni va zaxira muammolarini o‘zi eslatadi.","Включите, и приложение само напомнит о сроках долгов и проблемах с копией.","Turn them on and the app reminds you about due debts and backup problems."),
@@ -3545,6 +3555,55 @@ document.head.insertAdjacentHTML("beforeend","<style>html{touch-action:manipulat
  {const _r=rd;rd=()=>{_r();hUI()}}
  {const _f=fill;fill=()=>{_f();try{guideUI();const m=$("hzMenu");if(m)m.textContent=T("Ilova holati","Состояние приложения","App health")}catch(e){}}}
  setInterval(hUI,20000);setTimeout(()=>{hUI();try{ntfSync()}catch(e){}},3000);guideUI();hUI();
+}
+
+/* ===== 18-bosqich: ilovani o'rnatish taklifi ===== */
+{const NAT=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),UA=navigator.userAgent,IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),AND=/Android/i.test(UA),
+  STD=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches),MOB=IOS||AND||/Mobi/i.test(UA),
+  SAF=IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA\//.test(UA),SITE="https://dilmurodbekoke.github.io/Qarz-daftar-pro/",APK="https://github.com/Dilmurodbekoke/Qarz-daftar-pro/releases/latest/download/QARZ-DAFTAR-PRO.apk",
+  T=(u,r,e)=>LG==="ru"?r:LG==="en"?e:u,IK="qdp6_inst2";
+ let BIP=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e;const b=document.getElementById("inBip");if(b)b.style.display="block"});
+ window.addEventListener("appinstalled",()=>{ls(IK,String(Date.now()+3650*DAY));const p=document.getElementById("inSheet");if(p)p.remove()});
+ document.head.insertAdjacentHTML("beforeend","<style>#inSheet{position:fixed;left:0;right:0;bottom:0;z-index:85;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}#inSheet .ib{width:100%;max-width:500px;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:20px;padding:16px;box-shadow:0 -6px 30px rgba(0,0,0,.3);line-height:1.45}#inSheet ol{margin:8px 0 4px;padding-left:22px}#inSheet li{margin:5px 0}.inq{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}.inq canvas{border-radius:12px;border:1px solid var(--bd);background:#fff}.inst{display:flex;flex-direction:column;gap:8px}</style>");
+ const stepsIOS=()=>"<ol>"+(SAF?"":"<li>"+T("Bu sahifani <b>Safari</b>’da oching (Telegram ichida bo‘lsangiz: <b>•••</b> → “Safari’da ochish”).","Откройте эту страницу в <b>Safari</b> (в Telegram: <b>•••</b> → «Открыть в Safari»).","Open this page in <b>Safari</b> (in Telegram: <b>•••</b> → “Open in Safari”).")+"</li>")+
+   "<li>"+T("Pastdagi <b>Ulashish</b> ⬆️ tugmasini bosing (ko‘rinmasa, avval <b>•••</b>).","Нажмите <b>Поделиться</b> ⬆️ внизу (если не видно, сначала <b>•••</b>).","Tap <b>Share</b> ⬆️ at the bottom (if hidden, tap <b>•••</b> first).")+"</li>"+
+   "<li>"+T("<b>“Bosh ekranga qo‘shish”</b> → <b>“Qo‘shish”</b>.","<b>«На экран «Домой»»</b> → <b>«Добавить»</b>.","<b>“Add to Home Screen”</b> → <b>“Add”</b>.")+"</li>"+
+   "<li>"+T("Ilovani bosh ekrandagi <b>QARZ-DAFTAR-PRO</b> belgisidan oching.","Открывайте приложение со значка <b>QARZ-DAFTAR-PRO</b> на экране «Домой».","Open the app from the <b>QARZ-DAFTAR-PRO</b> icon on your Home Screen.")+"</li></ol>";
+ const andBtns=()=>"<a class='btn p' href='"+APK+"' style='width:100%;text-decoration:none;justify-content:center' id='inApk'>📥 "+T("Android ilovani yuklab olish (APK)","Скачать приложение для Android (APK)","Download the Android app (APK)")+"</a>"+
+   "<div class='sub' style='font-size:13px'>"+T("Yuklangan faylni oching va “O‘rnatish”ni bosing. Telefon so‘rasa, “Noma’lum ilovalarga ruxsat”ni yoqing.","Откройте скачанный файл и нажмите «Установить». Если телефон спросит, разрешите установку из неизвестных источников.","Open the downloaded file and tap “Install”. If asked, allow installs from unknown sources.")+"</div>"+
+   "<button type='button' class='btn' id='inBip' style='width:100%;display:"+(BIP?"block":"none")+"'>⚡ "+T("Yoki brauzer orqali o‘rnatish","Или установить через браузер","Or install via the browser")+"</button>";
+ const head=()=>"<div style='display:flex;gap:12px;align-items:center'><img src='icons/icon-192.png' alt='' style='width:52px;height:52px;border-radius:12px;flex-shrink:0' onerror=\"this.style.display='none'\"><div><div style='font-weight:800;font-size:17px'>QARZ-DAFTAR-PRO</div><div class='sub'>"+T("Do‘konchilar uchun bepul qarz daftari · internetsiz","Бесплатная тетрадь долгов для магазинов · без интернета","Free debt book for shopkeepers · works offline")+"</div></div></div>";
+ const bind=()=>{const b=$("inBip");if(b)b.onclick=async()=>{if(!BIP)return;try{BIP.prompt();await BIP.userChoice}catch(e){}BIP=null;b.style.display="none"}};
+ /* Telefonda: pastdan chiqadigan taklif */
+ function sheet(){if(NAT||STD||!MOB||$("inSheet"))return;if(Number(lg(IK)||0)>Date.now())return;
+  document.body.insertAdjacentHTML("beforeend","<div id='inSheet'><div class='ib'>"+head()+"<div style='font-weight:800;margin-top:12px'>📲 "+(IOS?T("iPhone’ga ilova qilib o‘rnating — bepul","Установите на iPhone как приложение — бесплатно","Install it on your iPhone — free"):T("Telefoningizga o‘rnating — bepul","Установите на телефон — бесплатно","Install it on your phone — free"))+"</div>"+
+   (IOS?stepsIOS():"<div class='inst' style='margin-top:10px'>"+andBtns()+"</div>")+
+   "<div style='display:flex;gap:8px;margin-top:10px'>"+(IOS?"<button type='button' class='btn p' id='inOk' style='flex:1'>"+T("Tushunarli","Понятно","Got it")+"</button>":"")+"<button type='button' class='btn' id='inLater' style='flex:1'>"+T("Keyinroq","Позже","Later")+"</button></div></div></div>");
+  bind();const hide=d=>{ls(IK,String(Date.now()+d*DAY));const p=$("inSheet");if(p)p.remove()};
+  if($("inOk"))$("inOk").onclick=()=>hide(3);$("inLater").onclick=()=>hide(3);if($("inApk"))$("inApk").addEventListener("click",()=>setTimeout(()=>hide(7),300))}
+ /* Kompyuterda va menyudan: QR kod bilan to'liq oyna */
+ document.body.insertAdjacentHTML("beforeend","<div id='inm' class='mb'><div class='md' style='max-width:520px'><div class='mh'><span id='inmT'></span><button class='x' data-x='inm'>×</button></div><div id='inmB'></div></div></div>");
+ function panel(){$("inmT").textContent="📲 "+T("Telefonga o‘rnatish","Установить на телефон","Install on a phone");
+  $("inmB").innerHTML=head()+"<div class='inq' style='margin:14px 0'><canvas id='inQr' width='220' height='220'></canvas><div style='flex:1;min-width:200px;font-size:14px;line-height:1.5'><b>"+T("Telefon kamerasi bilan skanerlang","Отсканируйте камерой телефона","Scan with your phone camera")+"</b><br>"+T("Sahifa ochiladi va o‘rnatish yo‘lini ko‘rsatadi. Do‘konchi do‘stlaringizga ham ko‘rsating.","Откроется страница с инструкцией по установке. Покажите и знакомым продавцам.","The page opens and shows how to install. Show it to fellow shopkeepers too.")+"<div class='sub' style='margin-top:6px;word-break:break-all'>"+SITE+"</div></div></div>"+
+   "<div style='font-weight:800;margin-top:6px'>🤖 Android</div><div class='inst' style='margin-top:6px'>"+andBtns()+"</div>"+
+   "<div style='font-weight:800;margin-top:14px'>🍏 iPhone</div><div style='font-size:14px'>"+stepsIOS()+"</div>"+
+   "<div style='display:flex;gap:8px;margin-top:12px;flex-wrap:wrap'><button type='button' class='btn' id='inCp' style='flex:1'>🔗 "+T("Havolani nusxalash","Скопировать ссылку","Copy link")+"</button><button type='button' class='btn' id='inSh' style='flex:1'>📤 "+T("Ulashish","Поделиться","Share")+"</button></div>"+
+   (MOB?"":"<button type='button' class='btn p' id='inGo' style='width:100%;margin-top:8px'>💻 "+T("Kompyuterda ishlatishda davom etish","Продолжить на компьютере","Continue on this computer")+"</button>");
+  try{const g=$("inQr").getContext("2d");QRG.draw(g,SITE,0,0,220)}catch(e){$("inQr").style.display="none"}
+  bind();$("inCp").onclick=()=>cpy(SITE);$("inSh").onclick=()=>shareApp();if($("inGo"))$("inGo").onclick=()=>cl("inm");op("inm")}
+ window.__inPanel=panel;window.__inSheet=sheet;
+ const shareTxt=()=>T("QARZ-DAFTAR-PRO — do‘konchilar uchun bepul qarz daftari. Qarz va to‘lovlar, SMS eslatma, Excel va PDF. Internetsiz ishlaydi. Android va iPhone’ga o‘rnatish:","QARZ-DAFTAR-PRO — бесплатная тетрадь долгов для магазинов. Долги и оплаты, SMS-напоминания, Excel и PDF. Работает без интернета. Установить на Android и iPhone:","QARZ-DAFTAR-PRO — a free debt book for shopkeepers. Debts and payments, SMS reminders, Excel and PDF. Works offline. Install on Android and iPhone:");
+ async function shareApp(){const t=shareTxt();if(navigator.share){try{await navigator.share({title:"QARZ-DAFTAR-PRO",text:t,url:SITE});return}catch(e){if(e&&e.name==="AbortError")return}}cpy(t+" "+SITE)}
+ /* "Ilovani ulashish" Play Market'da chiqquncha sayt havolasini yuboradi (Play havolasi hali ishlamaydi) */
+ $("shApp").onclick=()=>{closeDr();shareApp()};
+ /* Menyu: Telefonga o'rnatish */
+ $("shApp").insertAdjacentHTML("beforebegin","<button class='di' id='inMenu'><span class='ic' style='background:rgba(59,130,246,.18)'>📲</span><span id='inMenuT'>Telefonga o‘rnatish</span></button>");
+ $("inMenu").onclick=()=>{closeDr();panel()};
+ {const _f=fill;fill=()=>{_f();const m=$("inMenuT");if(m)m.textContent=T("Telefonga o‘rnatish","Установить на телефон","Install on a phone")}}
+ /* Qachon ko'rsatiladi: maxfiylik roziligi va PIN ekranidan keyin, boshqa oyna ochiq bo'lmaganda */
+ const ready=()=>{try{if(!(JSON.parse(localStorage.getItem("qdp6_pv")||"null")||{}).t)return false}catch(e){return false}return $("pin").classList.contains("hid")&&!document.querySelector(".mb.open")};
+ if(!NAT&&!STD){let n=0;const iv=setInterval(()=>{if(++n>900){clearInterval(iv);return}if(!ready())return;clearInterval(iv);
+   setTimeout(()=>{if(!ready())return;if(MOB)sheet();else if(Number(lg(IK)||0)<Date.now()){ls(IK,String(Date.now()+7*DAY));panel()}},1500)},1000)}
 }
 
 LG=S.s.lang||"uz";document.documentElement.lang=LG;retranslateAll();helpRender();try{fpcName()}catch(e){}
