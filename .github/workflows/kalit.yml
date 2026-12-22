@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/cache/restore@v4
         with:
-          path: ~/.android/debug.keystore
-          key: qdp-debug-keystore-v1
+          path: ~/.qdp/sign.jks
+          key: qdp-sign-v2
           fail-on-cache-miss: false
-      - run: ls -la ~/.android/ 2>/dev/null || echo "kesh topilmadi"
+      - run: ls -la ~/.qdp/ 2>/dev/null || echo "kesh topilmadi"

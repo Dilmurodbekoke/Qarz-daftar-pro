@@ -19,11 +19,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Imzo kalitini saqlash (yangi APK eskisining ustiga o'rnatilishi uchun)
+      - name: APK imzo kaliti (doimiy, yangi APK eskisining ustiga o'rnatilishi uchun)
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: qdp-debug-keystore-v1
+          path: ~/.qdp/sign.jks
+          key: qdp-sign-v2
       - run: npm install
       - run: mkdir -p www && cp index.html privacy.html www/
       - run: npx cap add android
@@ -38,16 +38,24 @@ jobs:
           grep -n "versionCode\|versionName" android/app/build.gradle
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - name: Himoyalangan APK (release, debug rejimisiz, o'sha imzo bilan)
-        id: rel
-        continue-on-error: true
+      - name: Himoyalangan APK (release, debug rejimisiz, doimiy imzo bilan)
+        env:
+          KS_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
         run: |
+          if [ "$HAS_KEY" = "true" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/sign.jks"; SKS="$RUNNER_TEMP/sign.jks"; SPW="$KS_PASS"; SAL="$KS_ALIAS"; echo "Imzo: sizning yuklash kalitingiz"
+          else
+            if [ ! -f ~/.qdp/sign.jks ]; then mkdir -p ~/.qdp && keytool -genkeypair -keystore ~/.qdp/sign.jks -storetype PKCS12 -storepass qdpsign -keypass qdpsign -alias qdp -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=QARZ-DAFTAR-PRO, O=Dilmurod, C=UZ"; echo "YANGI imzo kaliti yaratildi"; else echo "Saqlangan imzo kaliti ishlatildi"; fi
+            SKS=~/.qdp/sign.jks; SPW=qdpsign; SAL=qdp
+          fi
           cd android && ./gradlew assembleRelease
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out "$GITHUB_WORKSPACE/release-signed.apk" "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" verify --print-certs "$GITHUB_WORKSPACE/release-signed.apk" | head -3
-          "$BT/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | head -3
+          "$BT/apksigner" sign --ks "$SKS" --ks-pass "pass:$SPW" --key-pass "pass:$SPW" --ks-key-alias "$SAL" --out "$GITHUB_WORKSPACE/release-signed.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs "$GITHUB_WORKSPACE/release-signed.apk" | grep -E "SHA-256|DN"
+          rm -f "$RUNNER_TEMP/sign.jks"
       - uses: actions/upload-artifact@v4
         with:
           name: qarz-daftar-apk
@@ -57,7 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f release-signed.apk ]; then cp release-signed.apk QARZ-DAFTAR-PRO.apk; echo "release APK"; else cp android/app/build/outputs/apk/debug/app-debug.apk QARZ-DAFTAR-PRO.apk; echo "debug APK (zaxira yo'l)"; fi
+          cp release-signed.apk QARZ-DAFTAR-PRO.apk
           NOTE="QARZ-DAFTAR-PRO sinov versiyasi 1.0.${{ github.run_number }}. Telefonda QARZ-DAFTAR-PRO.apk faylini bosib o'rnating."
           if gh release view sinov >/dev/null 2>&1; then
             gh release upload sinov QARZ-DAFTAR-PRO.apk --clobber
