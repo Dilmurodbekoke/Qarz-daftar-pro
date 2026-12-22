@@ -515,7 +515,7 @@ $("repBtn").onclick=()=>{const l=S.c.filter(c=>bal(c)>0).sort((a,b)=>bal(b)-bal(
 function restore(txt){
   let d;try{d=JSON.parse(txt)}catch(e){return toast("Matn noto’g’ri formatda!",1)}
   const arr=Array.isArray(d)?d:d&&d.customers;if(!Array.isArray(arr))return toast("Mijozlar ro’yxati topilmadi!",1);
-  ask(`${arr.length} ta mijoz tiklanadi. Hozirgi ma’lumot almashtiriladi. Davom etasizmi?`,()=>{
+  (S.c.length||ld(K.tr,[]).length?ask:(m,f)=>f())(`${arr.length} ta mijoz tiklanadi. Hozirgi ma’lumot almashtiriladi. Davom etasizmi?`,()=>{
     try{if(window.__snap)window.__snap(lg(K.c)||"[]");else localStorage.setItem("qdp6_snap",lg(K.c)||"[]")}catch(e){}CBAD=null;S.c=arr.map(norm);if(Array.isArray(d.trash))sv(K.tr,d.trash.map(x=>Object.assign(norm(x),{del:Number(x.del)||Date.now(),why:["paid","del","off"].includes(x.why)?x.why:"del"})));if(d.profile){S.p=Object.assign(S.p,d.profile);if(S.p.shopName)S.p.shop=S.p.shopName;if(!/^data:image\//.test(S.p.photo||""))S.p.photo="";S.p.shop=String(S.p.shop||"Mening do’konim");sv(K.p,S.p)}
     if(Array.isArray(d.items)){ITM=cleanItems(d.items);sv(K.it,ITM);itRender();itChips()}
     try{const o=d.settings;if(o&&typeof o==="object"){const B=k=>{if(typeof o[k]==="boolean")S.s[k]=o[k]};["snow","big","snd","vib","ntf","cim"].forEach(B);
@@ -3301,7 +3301,147 @@ document.head.insertAdjacentHTML("beforeend","<style>html{touch-action:manipulat
    window.addEventListener("appinstalled",()=>{const d=document.getElementById("instBar");if(d)d.remove();localStorage.setItem(HK,"1")})}
  }}
 
+/* ===== 16-bosqich: ma'lumot hech qachon yo'qolmasin ===== */
+{const NAT=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const TX={
+  uz:{rep:"Qarz daftari hisoboti",cus:"Mijozlar",debtors:"Qarzdorlar",total:"Jami qarz",list:"Mijozlar va qarzlar",no:"№",name:"Ism",phone:"Telefon",bal:"Qolgan qarz",due:"Muddat",hist:"Yozuvlar tarixi",date:"Sana",type:"Turi",sum:"Summa",note:"Izoh",d:"Qarz",p:"To‘lov",w:"Kechildi",left:"Qolgan",more:"Qolgan yozuvlar Excel faylda.",page:"bet",
+   pdfBtn:"📄 PDF hisobot",pdfOk:"PDF fayl yuklab olindi",
+   rsT:"♻️ Eski ma’lumotlar qayta tiklansinmi?",rsB:"Oldin Qarz Daftar’dan foydalangan bo‘lsangiz, zaxira fayldan barcha mijozlar va qarzlarni bir bosishda qaytaramiz.",rsY:"Ha, tiklash",rsN:"Yo‘q, yangi daftar",
+   rsA:"Telefon xotirasida eski zaxira topilmadi yoki ilova uni o‘qiy olmadi. Faylni o‘zingiz tanlang: <b>Documents › QarzDaftar</b> papkasidagi eng yangi <b>qarz-daftar-zaxira…json</b> faylini bosing.",
+   rsI:"Zaxira faylni tanlang: <b>Fayllar</b> (Files) ilovasida yoki Telegram’da saqlagan <b>qarz-daftar-zaxira.json</b> faylini bosing.",
+   rsF:"📂 Faylni tanlash",rsWait:"Qidirilmoqda…",rsDone:"# ta mijoz tiklandi!",
+   pill:"💾 Zaxirani saqlang",pillT:"Yangi yozuvlar hali zaxiraga saqlanmagan",
+   nat:"Har bir o‘zgarishdan keyin ilova daftarni telefon xotirasiga o‘zi saqlaydi: <b>Documents › QarzDaftar</b> (zaxira fayl, Excel jadval va PDF hisobot). Ilova o‘chirilsa ham bu papka qoladi, qayta o‘rnatganda ilova uni tiklashni taklif qiladi.",
+   last:"Oxirgi avto-saqlash: ",none:"Hali avto-saqlanmagan",lost:"Telefon yo‘qolsa bu fayllar ham yo‘qoladi, shuning uchun zaxirani Telegram’ga ham yuborib turing.",
+   web:"iPhone va saytda ilova o‘zi fayl yozolmaydi. Yangi yozuvdan keyin pastda <b>“💾 Zaxirani saqlang”</b> chiqadi: bosing va <b>“Fayllarga saqlash”</b> (Save to Files, iCloud Drive) yoki Telegram’ni tanlang. Ilova o‘chib ketsa, qayta o‘rnatganda shu fayldan bir bosishda tiklanadi."},
+  ru:{rep:"Отчёт по долгам",cus:"Клиенты",debtors:"Должники",total:"Общий долг",list:"Клиенты и долги",no:"№",name:"Имя",phone:"Телефон",bal:"Остаток долга",due:"Срок",hist:"История записей",date:"Дата",type:"Тип",sum:"Сумма",note:"Примечание",d:"Долг",p:"Оплата",w:"Прощено",left:"Остаток",more:"Остальные записи в файле Excel.",page:"стр.",
+   pdfBtn:"📄 PDF отчёт",pdfOk:"PDF файл сохранён",
+   rsT:"♻️ Восстановить старые данные?",rsB:"Если вы раньше пользовались Qarz Daftar, вернём всех клиентов и долги из резервного файла одним нажатием.",rsY:"Да, восстановить",rsN:"Нет, новая тетрадь",
+   rsA:"Старая копия не найдена или приложение не может её прочитать. Выберите файл сами: в папке <b>Documents › QarzDaftar</b> нажмите самый новый файл <b>qarz-daftar-zaxira…json</b>.",
+   rsI:"Выберите резервный файл: в приложении <b>Файлы</b> или в Telegram нажмите сохранённый файл <b>qarz-daftar-zaxira.json</b>.",
+   rsF:"📂 Выбрать файл",rsWait:"Поиск…",rsDone:"Восстановлено клиентов: #",
+   pill:"💾 Сохраните копию",pillT:"Новые записи ещё не сохранены в копию",
+   nat:"После каждого изменения приложение само сохраняет тетрадь в память телефона: <b>Documents › QarzDaftar</b> (резервный файл, таблица Excel и PDF отчёт). Папка остаётся даже после удаления приложения, при повторной установке приложение предложит восстановить данные.",
+   last:"Последнее автосохранение: ",none:"Автосохранения ещё не было",lost:"Если телефон потеряется, эти файлы тоже пропадут, поэтому отправляйте копию и в Telegram.",
+   web:"На iPhone и в браузере приложение не может само записывать файлы. После новой записи внизу появится <b>«💾 Сохраните копию»</b>: нажмите и выберите <b>«Сохранить в Файлы»</b> (iCloud Drive) или Telegram. Если приложение удалится, при повторной установке данные восстановятся из этого файла одним нажатием."},
+  en:{rep:"Debt book report",cus:"Customers",debtors:"Debtors",total:"Total debt",list:"Customers and debts",no:"#",name:"Name",phone:"Phone",bal:"Balance due",due:"Due date",hist:"Entry history",date:"Date",type:"Type",sum:"Amount",note:"Note",d:"Debt",p:"Payment",w:"Forgiven",left:"Balance",more:"Remaining entries are in the Excel file.",page:"page",
+   pdfBtn:"📄 PDF report",pdfOk:"PDF file saved",
+   rsT:"♻️ Restore your old data?",rsB:"If you used Qarz Daftar before, we can bring back all customers and debts from your backup file in one tap.",rsY:"Yes, restore",rsN:"No, start fresh",
+   rsA:"No old backup was found, or the app can’t read it. Pick the file yourself: in <b>Documents › QarzDaftar</b> tap the newest <b>qarz-daftar-zaxira…json</b> file.",
+   rsI:"Pick your backup file: in the <b>Files</b> app or in Telegram, tap the saved <b>qarz-daftar-zaxira.json</b> file.",
+   rsF:"📂 Pick file",rsWait:"Searching…",rsDone:"# customers restored!",
+   pill:"💾 Save a backup",pillT:"New entries are not in a backup yet",
+   nat:"After every change the app saves the book to phone storage by itself: <b>Documents › QarzDaftar</b> (backup file, Excel table and PDF report). The folder stays even if the app is deleted, and after reinstalling the app offers to restore it.",
+   last:"Last auto-save: ",none:"No auto-save yet",lost:"If the phone is lost these files are lost too, so send a backup to Telegram as well.",
+   web:"On iPhone and in the browser the app can’t write files by itself. After a new entry, <b>“💾 Save a backup”</b> appears at the bottom: tap it and choose <b>“Save to Files”</b> (iCloud Drive) or Telegram. If the app is deleted, after reinstalling it restores from that file in one tap."}};
+ const T=k=>(TX[S.s.lang]||TX.uz)[k];
+
+ /* --- PDF: sahifalar kanvasda chiziladi (har qanday harf, kirill ham), JPEG qilib PDF ichiga qo'yiladi --- */
+ function mkPdf(imgs){const en=new TextEncoder(),parts=[],off=[];let len=0;const put=x=>{const u=typeof x==="string"?en.encode(x):x;parts.push(u);len+=u.length};
+  const obj=(id,f)=>{off[id]=len;put(id+" 0 obj\n");f();put("\nendobj\n")};const n=imgs.length;put("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  obj(1,()=>put("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>put("<< /Type /Pages /Count "+n+" /Kids ["+imgs.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"] >>"));
+  imgs.forEach((im,i)=>{const p=3+3*i,cs="q 595.28 0 0 841.89 0 0 cm /Im"+i+" Do Q";
+   obj(p,()=>put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im"+i+" "+(p+2)+" 0 R >> >> /Contents "+(p+1)+" 0 R >>"));
+   obj(p+1,()=>{put("<< /Length "+cs.length+" >>\nstream\n");put(cs);put("\nendstream")});
+   obj(p+2,()=>{put("<< /Type /XObject /Subtype /Image /Width "+im.w+" /Height "+im.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+im.b.length+" >>\nstream\n");put(im.b);put("\nendstream")})});
+  const tot=3+3*n,xr=len;put("xref\n0 "+tot+"\n0000000000 65535 f \n");for(let i=1;i<tot;i++)put(String(off[i]).padStart(10,"0")+" 00000 n \n");
+  put("trailer\n<< /Size "+tot+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n");
+  const out=new Uint8Array(len);let o=0;for(const u of parts){out.set(u,o);o+=u.length}return out}
+ window.__mkPdf=mkPdf;
+ function pdfBytes(){const W=1240,H=1754,M=70,CW=W-2*M,MAXP=80,FF=",system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+  const pages=[];let cv=null,cx=null,y=0,stop=false;
+  const F=(z,b)=>cx.font=(b?"700 ":"")+z+"px"+FF;
+  const fit=(t,w)=>{t=String(t==null?"":t).replace(/\s+/g," ");if(cx.measureText(t).width<=w)return t;let a=0,b=t.length;while(a<b){const m=(a+b+1)>>1;if(cx.measureText(t.slice(0,m)+"…").width<=w)a=m;else b=m-1}return t.slice(0,a)+"…"};
+  const np=()=>{if(cv)pages.push(cv);if(pages.length>=MAXP){stop=true;return false}cv=document.createElement("canvas");cv.width=W;cv.height=H;cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,W,H);
+   F(20);cx.fillStyle="#64748b";cx.textAlign="left";cx.fillText(fit((S.p.shop||"")+" · QARZ-DAFTAR-PRO",CW-200),M,H-40);cx.textAlign="right";cx.fillText((pages.length+1)+" "+T("page"),W-M,H-40);cx.textAlign="left";y=M;return true};
+  const need=(h,hdr)=>{if(stop)return false;if(y+h>H-M-30){if(!np())return false;if(hdr)hdr()}return true};
+  const row=(cols,vals,o)=>{o=o||{};const h=o.h||44;if(o.bg){cx.fillStyle=o.bg;cx.fillRect(M,y,CW,h)}let x=M;F(o.z||22,o.b);
+   cols.forEach((c,i)=>{const v=fit(vals[i],c.w-16);cx.fillStyle=(o.col&&o.col[i])||"#0f172a";if(c.r){cx.textAlign="right";cx.fillText(v,x+c.w-8,y+h-14)}else{cx.textAlign="left";cx.fillText(v,x+8,y+h-14)}x+=c.w});
+   cx.textAlign="left";cx.strokeStyle="#e2e8f0";cx.lineWidth=1;cx.beginPath();cx.moveTo(M,y+h);cx.lineTo(M+CW,y+h);cx.stroke();y+=h};
+  np();const cs=S.c.slice().sort((a,b)=>bal(b)-bal(a)),dbt=cs.filter(c=>bal(c)>0),tot=dbt.reduce((s,c)=>s+bal(c),0),D=v=>v?String(v).split("-").reverse().join("."):"";
+  cx.fillStyle="#065f46";F(46,1);cx.fillText(fit(S.p.shop||"Qarz Daftar",CW),M,y+46);y+=70;
+  cx.fillStyle="#334155";F(26);cx.fillText(T("rep")+" · "+fd(Date.now()),M,y+28);y+=56;
+  cx.fillStyle="#ecfdf5";cx.fillRect(M,y,CW,96);cx.strokeStyle="#10b981";cx.lineWidth=2;cx.strokeRect(M,y,CW,96);
+  cx.fillStyle="#0f172a";F(24);cx.fillText(T("cus")+": "+cs.length+"   ·   "+T("debtors")+": "+dbt.length,M+20,y+38);F(30,1);cx.fillStyle="#b91c1c";cx.fillText(T("total")+": "+fm(tot),M+20,y+80);y+=126;
+  const C1=[{w:70},{w:380},{w:260},{w:230,r:1},{w:160}],H1=()=>row(C1,[T("no"),T("name"),T("phone"),T("bal"),T("due")],{b:1,bg:"#f1f5f9",z:21});
+  cx.fillStyle="#065f46";F(30,1);cx.fillText(T("list"),M,y+32);y+=48;H1();
+  cs.forEach((c,i)=>{if(!need(44,H1))return;const b=bal(c);row(C1,[i+1,c.name,c.phone||"",fm(b),D(c.due)],{col:[null,null,null,b>0?"#b91c1c":"#047857",null],bg:i%2?"#fafafa":null})});
+  const C2=[{w:270},{w:170},{w:240,r:1},{w:420}],H2=()=>row(C2,[T("date"),T("type"),T("sum"),T("note")],{b:1,bg:"#f1f5f9",z:20,h:40});
+  if(need(120)){y+=30;cx.fillStyle="#065f46";F(30,1);cx.fillText(T("hist"),M,y+32);y+=50}
+  for(const c of cs){if(stop)break;if(!c.txs.length)continue;if(!need(130))break;
+   y+=16;cx.fillStyle="#0f172a";F(25,1);cx.fillText(fit(c.name+(c.phone?"  ·  "+c.phone:""),CW-330),M,y+28);cx.textAlign="right";cx.fillStyle=bal(c)>0?"#b91c1c":"#047857";cx.fillText(T("left")+": "+fm(bal(c)),W-M,y+28);cx.textAlign="left";y+=40;H2();
+   for(const t of c.txs){if(!need(40,H2))break;row(C2,[fd(t.d),T(t.t==="d"?"d":t.t==="w"?"w":"p"),(t.t==="d"?"+":"−")+fm(t.a),t.n||""],{h:40,z:20,col:[null,null,t.t==="d"?"#b91c1c":"#047857",null]})}}
+  if(stop&&cv){cx.fillStyle="#b45309";F(22,1);cx.fillText(T("more"),M,H-M)}
+  if(cv&&pages[pages.length-1]!==cv)pages.push(cv);
+  return mkPdf(pages.map(p=>{const u=p.toDataURL("image/jpeg",0.82),b=atob(u.slice(u.indexOf(",")+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return{w:p.width,h:p.height,b:a}}))}
+ window.__pdfBytes=pdfBytes;
+ const pdfName=()=>"qarz-daftar-hisobot-"+today()+".pdf";
+ $("bkCsv").insertAdjacentHTML("afterend","<button type='button' class='btn' id='bkPdf' style='width:100%;margin-top:8px'></button>");
+ $("bkPdf").onclick=async()=>{let u;try{u=pdfBytes()}catch(e){return toast("PDF yaratib bo’lmadi",1)}await shareOut(new File([u],pdfName(),{type:"application/pdf"}),"Qarz Daftar Pro",T("pdfOk"))};
+
+ /* --- Android: har bir o'zgarishdan keyin Documents/QarzDaftar ga avtomatik yozish --- */
+ const IT=lg("qdp6_itag")||(()=>{const d=new Date(),v=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+pad(d.getHours())+pad(d.getMinutes());ls("qdp6_itag",v);return v})();
+ const DK=[K.c,K.p,K.tr,"qdp6_items","qdp6_sup","qdp6_memo","qdp6_tr2","qdp6_kas","qdp6_qa"];
+ let jT=0,fT=0,busy=false,fullDirty=false;
+ const sig=()=>DK.map(k=>{const v=lg(k);return v?v.length+":"+v.slice(-40):"0"}).join("|");let lastSig=sig();
+ function mark(){ls("qdp6_lch",String(Date.now()));fullDirty=true;if(NAT){clearTimeout(jT);jT=setTimeout(()=>asave(false),2000);clearTimeout(fT);fT=setTimeout(()=>asave(true),20000)}pillUI()}
+ window.__markChange=mark;
+ {const _sv=sv;sv=(k,v)=>{const r=_sv(k,v);if(DK.includes(k)){lastSig=sig();mark()}return r}}
+ setInterval(()=>{const g=sig();if(g!==lastSig){lastSig=g;mark()}},15000);
+ async function fsw(F,path,data,utf){try{await F.writeFile(Object.assign({path,data,directory:"DOCUMENTS",recursive:true},utf?{encoding:"utf8"}:{}));return true}catch(e){return false}}
+ async function asave(full){const F=fsP();if(!F||!S.c.length)return false;if(busy){clearTimeout(jT);jT=setTimeout(()=>asave(full),3000);return false}busy=true;
+  try{try{const p=await F.checkPermissions();if(p&&p.publicStorage&&p.publicStorage!=="granted")await F.requestPermissions()}catch(e){}
+   const d=AFDX(),ok=await fsw(F,d+"/qarz-daftar-zaxira-"+IT+".json",bkData(),1);
+   if(full){fullDirty=false;let x=null,pd=null;try{x=u8b64(xlsxBytes())}catch(e){}try{pd=u8b64(pdfBytes())}catch(e){}
+    if(x&&!(await fsw(F,d+"/qarz-daftar-jadval.xlsx",x)))await fsw(F,d+"/qarz-daftar-jadval-"+IT+".xlsx",x);
+    if(pd&&!(await fsw(F,d+"/qarz-daftar-hisobot.pdf",pd)))await fsw(F,d+"/qarz-daftar-hisobot-"+IT+".pdf",pd)}
+   if(ok)ls("qdp6_asv",String(Date.now()));afbUI();return ok}finally{busy=false}}
+ window.__asave=asave;
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&NAT&&fullDirty){clearTimeout(fT);asave(true)}});
+ if(NAT){setTimeout(()=>{if(S.c.length&&!lg("qdp6_asv"))asave(true)},6000)}
+ {const _a=afbUI;afbUI=function(){try{_a()}catch(e){}const box=$("afbInfo");if(!box)return;const l=Number(lg("qdp6_asv")||0);
+  if(NAT&&fsP()){const el=box.firstElementChild;if(el)el.innerHTML="📱 <b>"+({uz:"Telefon papkasi",ru:"Папка телефона",en:"Phone folder"}[S.s.lang]||"Telefon papkasi")+"</b>: "+T("nat")+" "+(l?T("last")+fd(l):"")}
+  else if(!box.querySelector("[data-web16]"))box.insertAdjacentHTML("afterbegin","<div data-web16 style='margin-bottom:6px'>📲 "+T("web")+"</div>")}}
+ $("afbNow").onclick=async()=>{try{await afb(true)}catch(e){}if(await asave(true)){toast("Saqlandi!")}else toast("Faylni saqlab bo’lmadi",1)};
+ {const b=$("afbBox").firstElementChild;if(b)b.textContent="📁 "+(NAT?"Avtomatik zaxira (har o‘zgarishda)":"Avtomatik zaxira")}
+
+ /* --- iPhone / sayt: yangi yozuvdan keyin "Zaxirani saqlang" tugmasi --- */
+ {const _b=bkDone;bkDone=async()=>{ls("qdp6_bkn",String(S.c.length));const r=await _b();pillUI();return r}}
+ document.body.insertAdjacentHTML("beforeend","<button type='button' id='bkPill' style='display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;border:0;border-radius:999px;padding:11px 18px;background:#059669;color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 22px rgba(5,150,105,.4);white-space:nowrap'></button>");
+ function pillUI(){const p=$("bkPill");if(!p)return;const bk=Number(lg(K.bk)||0),ch=Number(lg("qdp6_lch")||0),n=Number(lg("qdp6_bkn")||-1);
+  const show=!NAT&&S.c.length>0&&ch>bk&&(n!==S.c.length||Date.now()-bk>DAY)&&$("pin").classList.contains("hid")&&!document.getElementById("instBar")&&!document.querySelector(".mb.open,.sp.open");
+  p.textContent=T("pill");p.title=T("pillT");p.style.display=show?"block":"none"}
+ window.__pillUI=pillUI;
+ $("bkPill").onclick=async()=>{const f=new File([bkData()],"qarz-daftar-zaxira.json",{type:"application/json"});if(await shareOut(f,"Qarz Daftar zaxira","Zaxira fayl saqlandi"))bkDone()};
+ setInterval(pillUI,4000);document.addEventListener("click",()=>setTimeout(pillUI,300),true);
+
+ /* --- Qayta o'rnatilganda: "Eski ma'lumotlar qayta tiklansinmi?" --- */
+ document.body.insertAdjacentHTML("beforeend","<div id='rsm' class='mb'><div class='md' style='max-width:420px;text-align:center'><div style='font-size:42px'>♻️</div><div id='rsT' style='font-weight:800;font-size:18px;margin:6px 0 8px'></div><div id='rsB' class='sub' style='font-size:14px;line-height:1.5'></div><div id='rsS' class='sub' style='font-size:14px;line-height:1.5;margin-top:10px;display:none'></div><div style='display:flex;flex-direction:column;gap:8px;margin-top:14px'><button type='button' class='btn p' id='rsY'></button><button type='button' class='btn p' id='rsF' style='display:none'></button><button type='button' class='btn' id='rsN'></button></div></div></div>");
+ const rsFill=()=>{$("rsT").textContent=T("rsT");$("rsB").textContent=T("rsB");$("rsY").textContent=T("rsY");$("rsN").textContent=T("rsN");$("rsF").textContent=T("rsF")};
+ const fresh=()=>!S.c.length&&!ld(K.tr,[]).length;
+ const rsClose=()=>{ls("qdp6_rsq","1");cl("rsm")};
+ const rsStep2=()=>{$("rsS").innerHTML=NAT?T("rsA"):T("rsI");$("rsS").style.display="block";$("rsF").style.display="block";$("rsY").style.display="none"};
+ $("rsN").onclick=rsClose;
+ $("rsF").onclick=()=>$("restFile").click();
+ $("restFile").addEventListener("change",()=>{const t0=Date.now(),iv=setInterval(()=>{if(S.c.length){clearInterval(iv);if($("rsm").classList.contains("open"))rsClose()}else if(Date.now()-t0>15000)clearInterval(iv)},300)});
+ async function findOld(){const F=fsP();if(!F)return null;let best=null;
+  const scan=async dir=>{let r;try{r=await F.readdir({path:dir,directory:"DOCUMENTS"})}catch(e){return}
+   for(const f of (r.files||[])){const n=typeof f==="string"?f:f.name,ty=typeof f==="string"?"":f.type;
+    if(ty==="directory"){if(dir===AFD)await scan(dir+"/"+n);continue}
+    if(!/^qarz-daftar-.*\.json$/.test(n))continue;
+    try{const t=(await F.readFile({path:dir+"/"+n,directory:"DOCUMENTS",encoding:"utf8"})).data,d=JSON.parse(t),a=Array.isArray(d)?d:d&&d.customers;if(!Array.isArray(a)||!a.length)continue;const sv0=Number(d.saved)||0;if(!best||sv0>best.s)best={s:sv0,t}}catch(e){}}};
+  await scan(AFD);return best}
+ $("rsY").onclick=async()=>{if(!NAT){rsStep2();try{$("restFile").click()}catch(e){}return}
+  $("rsY").disabled=true;$("rsY").textContent=T("rsWait");let b=null;try{b=await findOld()}catch(e){}$("rsY").disabled=false;$("rsY").textContent=T("rsY");
+  if(b){restore(b.t);setTimeout(()=>{if(S.c.length){rsClose();toast(T("rsDone").replace("#",S.c.length))}},400)}else rsStep2()};
+ function rsCheck(){if(lg("qdp6_rsq"))return true;if(!fresh()){ls("qdp6_rsq","1");return true}
+  if(!(()=>{try{return !!(JSON.parse(localStorage.getItem("qdp6_pv")||"null")||{}).t}catch(e){return false}})()||!$("pin").classList.contains("hid")||document.querySelector(".mb.open"))return false;rsFill();op("rsm");return true}
+ {let n=0;const iv=setInterval(()=>{if(rsCheck()||++n>600)clearInterval(iv)},1000)}
+}
+
 LG=S.s.lang||"uz";document.documentElement.lang=LG;retranslateAll();helpRender();try{fpcName()}catch(e){}
+try{const _f=fill;fill=()=>{_f();const b=$("bkPdf");if(b)b.textContent=({uz:"📄 PDF hisobot",ru:"📄 PDF отчёт",en:"📄 PDF report"})[S.s.lang]||"📄 PDF hisobot";try{window.__pillUI()}catch(e){}};fill()}catch(e){}
 
 ap();zm();look();rd();snowGo();openPin();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
