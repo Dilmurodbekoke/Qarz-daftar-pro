@@ -38,6 +38,16 @@ jobs:
           grep -n "versionCode\|versionName" android/app/build.gradle
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Himoyalangan APK (release, debug rejimisiz, o'sha imzo bilan)
+        id: rel
+        continue-on-error: true
+        run: |
+          cd android && ./gradlew assembleRelease
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out "$GITHUB_WORKSPACE/release-signed.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs "$GITHUB_WORKSPACE/release-signed.apk" | head -3
+          "$BT/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | head -3
       - uses: actions/upload-artifact@v4
         with:
           name: qarz-daftar-apk
@@ -47,7 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk QARZ-DAFTAR-PRO.apk
+          if [ -f release-signed.apk ]; then cp release-signed.apk QARZ-DAFTAR-PRO.apk; echo "release APK"; else cp android/app/build/outputs/apk/debug/app-debug.apk QARZ-DAFTAR-PRO.apk; echo "debug APK (zaxira yo'l)"; fi
           NOTE="QARZ-DAFTAR-PRO sinov versiyasi 1.0.${{ github.run_number }}. Telefonda QARZ-DAFTAR-PRO.apk faylini bosib o'rnating."
           if gh release view sinov >/dev/null 2>&1; then
             gh release upload sinov QARZ-DAFTAR-PRO.apk --clobber
