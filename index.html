@@ -5,6 +5,15 @@
 <title>Qarz Daftar Pro</title>
 <meta name="claude:search" content="Qarz Daftar Pro: do’konchilar uchun internetsiz ishlaydigan qarz daftari. Mijozlar qarzi va to’lovlarini yozish, qidirish, SMS eslatma, muddati o’tgan qarzlarni ajratish, PIN qulfi va zaxira nusxa. Qog’oz qarz daftari yoki debt ledger ilovasiga o’xshaydi.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#059669">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Qarz Daftar">
+<meta name="application-name" content="QARZ-DAFTAR-PRO">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--c2:#f1f5f9;--tx:#0f172a;--mu:#475569;--bd:#cbd5e1;--ac:#059669;--rd:#dc2626;--wn:#b45309;--sh:0 6px 18px rgba(15,23,42,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--c2:#0f1a2e;--tx:#f8fafc;--mu:#94a3b8;--bd:#334155;--ac:#10b981;--rd:#f87171;--wn:#fbbf24;--sh:0 6px 18px rgba(0,0,0,.35);color-scheme:dark}}
@@ -3271,6 +3280,26 @@ if(!pvOk())pvOpen(false);setTimeout(()=>{try{pvAb();if($("pvc").classList.contai
   document.head.insertAdjacentHTML("beforeend","<style>.nat body{background-attachment:scroll!important}.nat body.hasbg .card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)!important}.nat .card,.nat .btn.tile,.nat .btn{box-shadow:0 1px 2px rgba(0,0,0,.08)!important}.nat .btn.p,.nat #addBtn{box-shadow:0 2px 6px rgba(5,150,105,.25)!important}.nat *{-webkit-tap-highlight-color:transparent}</style>");
   if(S.s.ntf===undefined){S.s.ntf=true;sv(K.s,S.s)}}}
 document.head.insertAdjacentHTML("beforeend","<style>html{touch-action:manipulation}</style>");
+
+/* ===== 15-bosqich: iPhone/Android brauzerda ilova sifatida o'rnatish ===== */
+{const NAT=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+ const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const STD=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+ if(IOS){const _go=go;go=u=>_go(typeof u==="string"&&/^sms:/i.test(u)?u.replace("?body=","&body="):u)}
+ if(!NAT&&location.protocol==="https:"&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+ if(!NAT&&!STD){
+  const T={uz:{i:"📲 <b>iPhone’ga ilova qilib o‘rnating:</b> pastdagi <b>Ulashish</b> (⬆️) tugmasini bosing (ko‘rinmasa, avval <b>•••</b>) → <b>“Bosh ekranga qo‘shish”</b> (Add to Home Screen). Telegram ichida ochilgan bo‘lsa, avval <b>Safari’da oching</b>. Qarzlar o‘sha ilovada saqlanadi.",a:"📲 <b>Telefonga ilova qilib o‘rnating</b>, internetsiz ham ishlaydi.",b:"O‘rnatish",x:"Yopish"},
+   ru:{i:"📲 <b>Установите как приложение:</b> нажмите <b>Поделиться</b> (⬆️) внизу (если не видно, сначала <b>•••</b>) → <b>«На экран «Домой»»</b>. Если открыто внутри Telegram, сначала <b>откройте в Safari</b>. Долги сохраняются в этом приложении.",a:"📲 <b>Установите как приложение</b>, работает и без интернета.",b:"Установить",x:"Закрыть"},
+   en:{i:"📲 <b>Install as an app:</b> tap <b>Share</b> (⬆️) below (if hidden, tap <b>•••</b> first) → <b>“Add to Home Screen”</b>. If it opened inside Telegram, first <b>open it in Safari</b>. Your records are kept in that app.",a:"📲 <b>Install as an app</b>, works offline too.",b:"Install",x:"Close"}};
+  const L=()=>T[S.s.lang]||T.uz,HK="qdp6_inst";
+  const bar=(html,btn)=>{if(localStorage.getItem(HK))return;let d=document.getElementById("instBar");if(d)d.remove();d=document.createElement("div");d.id="instBar";
+   d.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:80;max-width:500px;margin:0 auto;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:16px;padding:12px 40px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.45";
+   d.innerHTML=html+(btn?"<div style='margin-top:8px'><button id='instGo' class='btn p' style='padding:8px 16px'>"+L().b+"</button></div>":"")+"<button id='instX' aria-label='"+L().x+"' style='position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:var(--c2);color:var(--tx);font-size:16px'>×</button>";
+   document.body.appendChild(d);d.querySelector("#instX").onclick=()=>{localStorage.setItem(HK,"1");d.remove()};return d};
+  if(IOS){setTimeout(()=>bar(L().i),2500)}
+  else{let ev=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;const d=bar(L().a,true);if(d)d.querySelector("#instGo").onclick=async()=>{d.remove();try{ev.prompt();await ev.userChoice}catch(x){}ev=null}});
+   window.addEventListener("appinstalled",()=>{const d=document.getElementById("instBar");if(d)d.remove();localStorage.setItem(HK,"1")})}
+ }}
 
 LG=S.s.lang||"uz";document.documentElement.lang=LG;retranslateAll();helpRender();try{fpcName()}catch(e){}
 
