@@ -3440,6 +3440,113 @@ document.head.insertAdjacentHTML("beforeend","<style>html{touch-action:manipulat
  {let n=0;const iv=setInterval(()=>{if(rsCheck()||++n>600)clearInterval(iv)},1000)}
 }
 
+/* ===== 17-bosqich: zaxirani o'rgatish va "Ilova holati" eslatmalari ===== */
+{const NAT=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),
+  STD=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches),T=(u,r,e)=>LG==="ru"?r:LG==="en"?e:u,T0=Date.now();
+ const shareBk=async()=>{const f=new File([bkData()],"qarz-daftar-zaxira-"+today()+".json",{type:"application/json"});if(await shareOut(f,"Qarz Daftar zaxira",T("Zaxira fayl yuklab olindi","Файл копии сохранён","Backup file saved"))){await bkDone();toast(T("Zaxira saqlandi!","Копия сохранена!","Backup saved!"));hUI()}};
+ window.__shareBk=shareBk;
+
+ /* --- Zaxira bo'limi: qanday ishlaydi --- */
+ $("bkShare").closest(".card").insertAdjacentHTML("beforebegin","<div class='card' data-s='bk' id='bkGuide' style='line-height:1.5'></div>");
+ function guideUI(){$("bkGuide").innerHTML="<div style='font-weight:800;margin-bottom:8px'>🛟 "+T("Ma’lumotingiz qanday saqlanadi","Как сохраняются ваши данные","How your data is kept safe")+"</div>"+
+  "<div style='display:flex;flex-direction:column;gap:7px;font-size:14px'>"+
+  (NAT?"<div>📁 <b>"+T("Telefon papkasi","Папка телефона","Phone folder")+"</b>: "+T("har o‘zgarishda zaxira, Excel va PDF Documents › QarzDaftar ga o‘zi yoziladi. Ilova o‘chsa ham qoladi.","после каждого изменения копия, Excel и PDF сами пишутся в Documents › QarzDaftar. Остаются даже после удаления приложения.","after every change a backup, Excel and PDF are written to Documents › QarzDaftar. They stay even if the app is deleted.")+"</div>"
+     :"<div>📲 <b>"+T("Bu telefonda","На этом телефоне","On this phone")+"</b>: "+T("ilova fayl yozolmaydi, shuning uchun yangi yozuvdan keyin “💾 Zaxirani saqlang” tugmasi chiqadi. Uni bosib Fayllar (iCloud) yoki Telegram’ga saqlang.","приложение не может само писать файлы, поэтому после новой записи появляется кнопка «💾 Сохраните копию». Нажмите и сохраните в Файлы (iCloud) или Telegram.","the app can’t write files itself, so after a new entry a “💾 Save a backup” button appears. Tap it and save to Files (iCloud) or Telegram.")+"</div>")+
+  "<div>🗄️ <b>"+T("Ichki nusxa","Внутренняя копия","Internal copy")+"</b>: "+T("har o‘zgarishda ilova ichida 14 kunlik nusxa olinadi (ma’lumot buzilsa qaytariladi).","после каждого изменения внутри приложения хранится копия за 14 дней.","after every change a 14-day copy is kept inside the app.")+"</div>"+
+  "<div>📨 <b>"+T("Telegram nusxasi","Копия в Telegram","Telegram copy")+"</b>: "+T("eng ishonchlisi. Telefon yo‘qolsa yoki buzilsa ham daftar saqlanib qoladi. Haftasiga bir marta “Saqlangan xabarlar”ga yuboring.","самый надёжный способ. Тетрадь сохранится, даже если телефон потеряется или сломается. Раз в неделю отправляйте в «Избранное».","the safest way. Your book survives even a lost or broken phone. Once a week send it to “Saved Messages”.")+"</div>"+
+  "<div>♻️ <b>"+T("Tiklash","Восстановление","Restoring")+"</b>: "+T("yangi telefonda yoki qayta o‘rnatganda ilova “Eski ma’lumotlar tiklansinmi?” deb o‘zi so‘raydi. Yoki pastdagi “Fayldan tiklash”ni bosib zaxira faylni tanlang.","на новом телефоне или после переустановки приложение само спросит «Восстановить старые данные?». Или нажмите «Восстановить из файла» ниже.","on a new phone or after reinstalling, the app asks “Restore your old data?” itself. Or tap “Restore from file” below.")+"</div>"+
+  "<div>📊 <b>Excel</b> "+T("va","и","and")+" 📄 <b>PDF</b>: "+T("ko‘rish, chop etish va hisob uchun. Tiklash uchun .json zaxira fayli kerak.","для просмотра, печати и учёта. Для восстановления нужен файл копии .json.","for viewing, printing and accounting. To restore you need the .json backup file.")+"</div></div>"+
+  "<button type='button' class='btn p' id='bkTg' style='width:100%;margin-top:10px'>📨 "+T("Zaxira faylni Telegram’ga yuborish","Отправить копию в Telegram","Send backup to Telegram")+"</button>"+
+  "<div class='sub' style='margin-top:6px'>"+T("Tugmani bosing, ro‘yxatdan Telegram → “Saqlangan xabarlar”ni tanlang.","Нажмите кнопку и выберите Telegram → «Избранное».","Tap the button and choose Telegram → “Saved Messages”.")+"</div>";
+  $("bkTg").onclick=shareBk}
+
+ /* --- Ilova holati: tekshiruvlar --- */
+ const HZ="qdp6_hz",hz=()=>{const o=ld(HZ,{});return o&&typeof o==="object"?o:{}},hzSet=(id,v)=>{const o=hz();if(v)o[id]=v;else delete o[id];sv(HZ,o)};
+ const DAYS=t=>Math.floor((Date.now()-t)/DAY);let NPERM="";
+ const lsSize=()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||"").length}}catch(e){}return n};
+ const noPh=()=>S.c.filter(c=>bal(c)>0&&!String(c.phone||"").replace(/\D/g,""));
+ const goSec=(sec,id)=>{openSec(sec);setTimeout(()=>{const e=$(id);if(e){try{e.scrollIntoView({block:"center"})}catch(x){}try{e.focus()}catch(x){}}},250)};
+ const CHK=[
+  {id:"auto",p:0,on:()=>NAT&&!!fsP()&&S.c.length>0&&((Number(lg("qdp6_lch")||0)>Number(lg("qdp6_asv")||0)+3600e3)||(!lg("qdp6_asv")&&Date.now()-T0>120e3)),
+   t:()=>T("Avto-zaxira yozilmayapti","Автокопия не записывается","Auto-backup isn’t being written"),
+   d:()=>T("Ilova telefon papkasiga zaxira yoza olmadi. Qayta urinib ko‘ring, bo‘lmasa zaxirani Telegram’ga yuboring.","Приложение не смогло записать копию в папку телефона. Попробуйте ещё раз или отправьте копию в Telegram.","The app couldn’t write a backup to the phone folder. Try again, or send a backup to Telegram."),
+   f:()=>T("💾 Qayta urinish","💾 Повторить","💾 Try again"),run:async()=>{let ok=false;try{ok=await window.__asave(true)}catch(e){}toast(ok?T("Saqlandi!","Сохранено!","Saved!"):T("Yana bo‘lmadi. Zaxirani Telegram’ga yuboring","Снова не вышло. Отправьте копию в Telegram","Still failing. Send a backup to Telegram"),!ok)}},
+  {id:"bk",p:1,on:()=>{if(!S.c.length)return false;const b=Number(lg(K.bk)||0);return !b||DAYS(b)>=(NAT?14:7)},
+   t:()=>{const b=Number(lg(K.bk)||0);return b?T(DAYS(b)+" kundan beri zaxira olinmagan","Копия не делалась "+DAYS(b)+" дн.","No backup for "+DAYS(b)+" days"):T("Zaxira nusxa hali olinmagan","Копия ещё не сделана","No backup yet")},
+   d:()=>T("Telefon yo‘qolsa yoki buzilsa, daftar ham yo‘qoladi. Zaxira faylni Telegram’dagi “Saqlangan xabarlar”ga yuborib qo‘ying.","Если телефон потеряется или сломается, тетрадь пропадёт. Отправьте копию в «Избранное» Telegram.","If the phone is lost or broken, the book is lost too. Send a backup to Telegram “Saved Messages”."),
+   f:()=>T("📨 Hozir yuborish","📨 Отправить сейчас","📨 Send now"),run:()=>shareBk()},
+  {id:"stor",p:1,on:()=>lsSize()>3.6e6,
+   t:()=>T("Xotira to‘lib qolyapti","Память почти заполнена","Storage is almost full"),
+   d:()=>T("Mijoz rasmlari ko‘p joy egallaydi. Avval zaxira oling, keyin keraksiz rasmlarni o‘chiring.","Фото клиентов занимают много места. Сначала сделайте копию, затем удалите лишние фото.","Customer photos take a lot of space. Make a backup first, then delete photos you don’t need."),
+   f:()=>T("💾 Zaxira olish","💾 Сделать копию","💾 Make a backup"),run:()=>shareBk()},
+  {id:"ios",p:1,on:()=>IOS&&!STD&&!NAT,
+   t:()=>T("Ilovani bosh ekranga qo‘shing","Добавьте приложение на экран «Домой»","Add the app to your Home Screen"),
+   d:()=>T("Safari’dagi sahifa ma’lumotini iPhone vaqt o‘tib o‘chirishi mumkin. Bosh ekrandagi ilovada daftar ishonchli saqlanadi.","Данные страницы в Safari iPhone со временем может удалить. В приложении на экране «Домой» тетрадь хранится надёжно.","iPhone may clear a Safari page’s data over time. In the Home Screen app your book is kept safely."),
+   f:()=>T("📲 Qanday qilinadi","📲 Как это сделать","📲 How to do it"),run:()=>{try{localStorage.removeItem("qdp6_inst")}catch(e){}toast(T("Pastdagi Ulashish ⬆️ (yoki •••) → “Bosh ekranga qo‘shish”","Поделиться ⬆️ (или •••) внизу → «На экран «Домой»»","Share ⬆️ (or •••) below → “Add to Home Screen”"))}},
+  {id:"ntf",p:2,on:()=>NAT&&!!LN()&&(!S.s.ntf||(NPERM&&NPERM!=="granted")),
+   t:()=>T("Bildirishnomalar o‘chiq","Уведомления выключены","Notifications are off"),
+   d:()=>T("Yoqsangiz, ilova muddati kelgan qarzlarni va zaxira muammolarini o‘zi eslatadi.","Включите, и приложение само напомнит о сроках долгов и проблемах с копией.","Turn them on and the app reminds you about due debts and backup problems."),
+   f:()=>T("🔔 Yoqish","🔔 Включить","🔔 Turn on"),run:async()=>{try{const n=LN(),p=await n.requestPermissions();NPERM=p.display;if(p.display==="granted"){sset("ntf",true);try{$("ntfT").checked=true}catch(e){}ntfSync();toast(T("Yoqildi!","Включено!","Turned on!"))}else toast(T("Telefon sozlamalaridan ruxsat bering","Разрешите в настройках телефона","Allow it in the phone settings"),1)}catch(e){}}},
+  {id:"shop",p:3,on:()=>{const v=String(S.p.shop||"").trim();return !v||(typeof DEFSHOP!=="undefined"&&Object.values(DEFSHOP).includes(v))},
+   t:()=>T("Do‘kon nomini yozing","Укажите название магазина","Enter your shop name"),
+   d:()=>T("Nom SMS eslatma, PDF hisobot va zaxirada chiqadi.","Название показывается в SMS, PDF-отчёте и копии.","The name appears in SMS reminders, the PDF report and backups."),
+   f:()=>T("✏️ Yozish","✏️ Указать","✏️ Enter"),run:()=>goSec("prof","shop"),no:()=>T("Kerak emas","Не нужно","Not needed")},
+  {id:"tel",p:3,on:()=>!String(S.p.tel||"").replace(/\D/g,""),
+   t:()=>T("Do‘kon telefon raqamini yozing","Укажите телефон магазина","Enter the shop phone number"),
+   d:()=>T("Raqam SMS eslatmada chiqadi, mijoz sizga qayta qo‘ng‘iroq qila oladi.","Номер будет в SMS, клиент сможет вам перезвонить.","The number appears in SMS so customers can call you back."),
+   f:()=>T("✏️ Yozish","✏️ Указать","✏️ Enter"),run:()=>goSec("prof","shopTel"),no:()=>T("Kerak emas","Не нужно","Not needed")},
+  {id:"card",p:4,on:()=>{try{return !cards().length}catch(e){return false}},
+   t:()=>T("To‘lov kartasini qo‘shing","Добавьте карту для оплаты","Add a payment card"),
+   d:()=>T("“Kartaga o‘tkazsam bo‘ladimi?” deganlarga karta raqamini bir bosishda yuborasiz.","Тем, кто спрашивает «Можно на карту?», отправите номер одним нажатием.","Send your card number in one tap to customers who ask to pay by card."),
+   f:()=>T("💳 Qo‘shish","💳 Добавить","💳 Add"),run:()=>goSec("prof","cnum"),no:()=>T("Menda karta yo‘q","У меня нет карты","I don’t have a card")},
+  {id:"noph",p:5,on:()=>noPh().length>0,
+   t:()=>{const n=noPh().length;return T(n+" ta qarzdorda telefon raqami yo‘q",n+" должник(ов) без номера телефона",n+" debtor(s) have no phone number")},
+   d:()=>T("Ularga SMS eslatma yuborib yoki qo‘ng‘iroq qilib bo‘lmaydi.","Им нельзя отправить SMS или позвонить.","You can’t send them SMS reminders or call them."),
+   f:()=>T("📞 Raqam qo‘shish","📞 Добавить номер","📞 Add number"),run:()=>{const c=noPh()[0];if(!c)return;try{ofm(c.id);setTimeout(()=>{try{$("fp").focus()}catch(e){}},250)}catch(e){}},no:()=>T("Kerak emas","Не нужно","Not needed")}
+ ];
+ const NOLBL=()=>T("Boshqa eslatilmasin","Больше не напоминать","Don’t remind again");
+ const live=c=>{try{return !!c.on()}catch(e){return false}};
+ const muted=c=>{const v=hz()[c.id];return !!(v&&(v.off||(v.until&&v.until>Date.now())))};
+ const active=()=>CHK.filter(c=>live(c)&&!muted(c)).sort((a,b)=>a.p-b.p);
+ window.__hzActive=()=>active().map(c=>c.id);
+ document.head.insertAdjacentHTML("beforeend","<style>body.hz-on #ban{display:none!important}#hzCard{display:none;margin-bottom:12px;border:2px solid var(--wn);line-height:1.45}#hzCard .hb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#hzCard .hl{background:none;border:0;color:var(--mu);text-decoration:underline;font-size:13px;padding:6px 4px}.hzr{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}.hzr:last-child{border-bottom:0}</style>");
+ $("ban").insertAdjacentHTML("afterend","<div class='card' id='hzCard' data-nt></div>");
+ function hUI(){const e=$("hzCard");if(!e)return;const a=active(),c=a[0];const show=!!c&&$("pin").classList.contains("hid");document.body.classList.toggle("hz-on",show);e.style.display=show?"block":"none";if(!show){e.innerHTML="";return}
+  e.innerHTML="<div style='font-weight:800'>⚠️ "+esc(c.t())+"</div><div class='sub' style='font-size:14px;margin-top:4px'>"+esc(c.d())+"</div><div class='hb'><button type='button' class='btn p s' id='hzFix'>"+esc(c.f())+"</button><button type='button' class='btn s' id='hzLater'>"+esc(T("Keyinroq","Позже","Later"))+"</button><button type='button' class='hl' id='hzNo'>"+esc(c.no?c.no():NOLBL())+"</button></div>"+(a.length>1?"<button type='button' class='hl' id='hzMore' style='margin-top:4px'>"+esc(T("Yana "+(a.length-1)+" ta eslatma →","Ещё напоминаний: "+(a.length-1)+" →",(a.length-1)+" more reminder(s) →"))+"</button>":"");
+  $("hzFix").onclick=async()=>{await c.run();setTimeout(hUI,400)};
+  $("hzLater").onclick=()=>{hzSet(c.id,{until:Date.now()+3*DAY});hUI()};
+  $("hzNo").onclick=()=>{hzSet(c.id,{off:1});toast(T("Endi eslatilmaydi. Sozlamalar › Ilova holati’dan qayta yoqasiz","Больше не напомним. Включить снова: Меню › Состояние приложения","Won’t remind again. Turn it back on in Menu › App health"));hUI()};
+  if($("hzMore"))$("hzMore").onclick=()=>openSec("health")}
+ window.__hUI=hUI;
+
+ /* --- Menyu: Ilova holati bo'limi --- */
+ TT.health="Ilova holati";
+ document.querySelector('#dr [data-sec="about"]').insertAdjacentHTML("beforebegin","<button class='di' data-sec='health'><span class='ic' style='background:rgba(245,158,11,.18)'>🩺</span><span id='hzMenu'>Ilova holati</span></button>");
+ $("sp").querySelector(".spb").insertAdjacentHTML("beforeend","<div class='card' data-s='health' id='hzList'></div>");
+ function listUI(){const e=$("hzList");if(!e)return;const o=hz();
+  e.innerHTML="<div class='sub' style='margin-bottom:6px;line-height:1.5'>"+T("Ilova kamchiliklarni o‘zi tekshiradi va bosh ekranda bir tugma bilan tuzatishni taklif qiladi. Keraksiz eslatmani shu yerda o‘chirasiz yoki qayta yoqasiz.","Приложение само проверяет недочёты и предлагает исправить их одной кнопкой на главном экране. Ненужные напоминания можно отключить или снова включить здесь.","The app checks for problems itself and offers a one-tap fix on the home screen. Turn reminders off or back on here.")+"</div>"+
+  CHK.filter(c=>c.id!=="ios"||(IOS&&!NAT)).filter(c=>(c.id!=="auto"&&c.id!=="ntf")||NAT).map(c=>{const L=live(c),v=o[c.id],off=!!(v&&v.off);
+   return "<div class='hzr'><div style='font-size:20px'>"+(L?(off?"🔕":"⚠️"):"✅")+"</div><div style='flex:1;min-width:0'><div style='font-weight:700'>"+esc(c.t())+"</div><div class='sub'>"+(L?esc(c.d()):esc(T("Hammasi joyida","Всё в порядке","All good")))+"</div>"+(L?"<button type='button' class='btn s p' data-hzf='"+c.id+"' style='margin-top:6px'>"+esc(c.f())+"</button>":"")+"</div><label style='display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mu);gap:2px'><input type='checkbox' data-hzt='"+c.id+"' "+(off?"":"checked")+" style='width:22px;height:22px;accent-color:#10b981'>"+esc(T("Eslatish","Напоминать","Remind"))+"</label></div>"}).join("")}
+ $("hzList").addEventListener("click",async e=>{const b=e.target.closest("[data-hzf]");if(b){const c=CHK.find(x=>x.id===b.dataset.hzf);if(c){await c.run();setTimeout(()=>{listUI();hUI()},400)}}});
+ $("hzList").addEventListener("change",e=>{const t=e.target.closest("[data-hzt]");if(!t)return;hzSet(t.dataset.hzt,t.checked?null:{off:1});listUI();hUI();try{ntfSync()}catch(x){}});
+ {const _o=openSec;openSec=n=>{_o(n);if(n==="health"){$("spt").textContent=T("Ilova holati","Состояние приложения","App health");listUI()}if(n==="bk")guideUI()}}
+
+ /* --- Muhim muammolar (zaxira) bildirishnoma bo'lib keladi, 3 kunda bir martadan ko'p emas --- */
+ async function hNotify(){const n=LN();if(!n||!S.s.ntf)return;try{const p=await n.checkPermissions();NPERM=p.display;if(p.display!=="granted")return;
+   if(muted(CHK[1])||hz().bk&&hz().bk.off){const pend=await n.getPending();const w=pend.notifications.filter(x=>x.id>=2000&&x.id<2014);if(w.length)await n.cancel({notifications:w})}
+   const imp=active().filter(c=>c.p<=1&&c.id!=="ios");try{await n.cancel({notifications:[{id:77001}]})}catch(e){}if(!imp.length)return;
+   const now=new Date(),last=Number(lg("qdp6_hzn")||0);let at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),10,0,0);if(at<=now)at=new Date(at.getTime()+DAY);
+   if(last&&last<Date.now()&&at.getTime()<last+3*DAY)at=new Date(last+3*DAY);ls("qdp6_hzn",String(at.getTime()));
+   const body=imp.map(c=>"⚠️ "+c.t()).join("\n");
+   await n.schedule({notifications:[{id:77001,title:T("Qarz Daftar: e’tibor bering","Qarz Daftar: обратите внимание","Qarz Daftar: please check"),body:imp[0].t(),largeBody:body+"\n"+T("Ilovani ochib, bir tugma bilan tuzating.","Откройте приложение и исправьте одной кнопкой.","Open the app and fix it in one tap."),schedule:{at,allowWhileIdle:true}}]})}catch(e){}}
+ {const _n=ntfSync;ntfSync=async()=>{try{await _n()}catch(e){}await hNotify()}}
+ if(NAT&&LN()){LN().checkPermissions().then(p=>{NPERM=p.display;hUI()}).catch(()=>{})}
+
+ {const _r=rd;rd=()=>{_r();hUI()}}
+ {const _f=fill;fill=()=>{_f();try{guideUI();const m=$("hzMenu");if(m)m.textContent=T("Ilova holati","Состояние приложения","App health")}catch(e){}}}
+ setInterval(hUI,20000);setTimeout(()=>{hUI();try{ntfSync()}catch(e){}},3000);guideUI();hUI();
+}
+
 LG=S.s.lang||"uz";document.documentElement.lang=LG;retranslateAll();helpRender();try{fpcName()}catch(e){}
 try{const _f=fill;fill=()=>{_f();const b=$("bkPdf");if(b)b.textContent=({uz:"📄 PDF hisobot",ru:"📄 PDF отчёт",en:"📄 PDF report"})[S.s.lang]||"📄 PDF hisobot";try{window.__pillUI()}catch(e){}};fill()}catch(e){}
 
