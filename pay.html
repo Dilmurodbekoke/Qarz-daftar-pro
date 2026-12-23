@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>To‘lov · Qarz Daftar Pro</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b1220;color:#e5e7eb;min-height:100vh;display:flex;justify-content:center;padding:20px 16px 32px}
+.w{width:100%;max-width:440px}
+.shop{text-align:center;font-weight:800;font-size:20px;margin:6px 0 2px}
+.sub{color:#94a3b8;font-size:14px;text-align:center;line-height:1.45}
+.card{margin:18px 0 14px;border-radius:22px;padding:22px 20px;color:#fff;background:linear-gradient(135deg,#0f766e,#10b981);box-shadow:0 14px 40px rgba(16,185,129,.25);position:relative;overflow:hidden}
+.card.humo{background:linear-gradient(135deg,#1e3a8a,#3b82f6)}.card.uz{background:linear-gradient(135deg,#0f766e,#10b981)}.card.visa{background:linear-gradient(135deg,#312e81,#7c3aed)}
+.card:after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.1)}
+.bt{display:flex;justify-content:space-between;font-weight:800;letter-spacing:.5px;opacity:.95;font-size:15px}
+.num{font-size:27px;font-weight:800;letter-spacing:2px;margin:26px 0 18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hl{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.8}
+.hn{font-size:20px;font-weight:800;margin-top:2px;word-break:break-word}
+.amt{background:#111a2e;border:1px solid #1f2a44;border-radius:18px;padding:14px 16px;text-align:center;margin-bottom:14px}
+.amt b{display:block;font-size:28px;color:#f87171;margin-top:4px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;text-decoration:none;margin-bottom:10px;font-family:inherit}
+.p{background:#10b981;color:#04130d}.g{background:#1a2338;color:#e5e7eb;border:1px solid #26324d}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ok{background:#064e3b;color:#a7f3d0;border-radius:14px;padding:12px;text-align:center;font-weight:700;margin-bottom:10px;display:none}
+.lg{display:flex;justify-content:center;gap:6px;margin-bottom:8px}.lg button{background:#1a2338;color:#cbd5e1;border:1px solid #26324d;border-radius:999px;padding:6px 12px;font-weight:700;font-family:inherit}.lg button.on{background:#10b981;color:#04130d;border-color:#10b981}
+.err{text-align:center;padding:60px 10px;color:#fca5a5;font-weight:700}
+.foot{text-align:center;color:#64748b;font-size:12px;margin-top:18px}
+@media (max-width:360px){.num{font-size:23px;letter-spacing:1px}}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+(function(){
+var T={
+uz:{t:"To‘lov uchun karta",h:"Karta egasi",a:"To‘lov summasi",cp:"📋 Karta raqamini nusxalash",cpd:"✅ Karta raqami nusxalandi",how:"Click, Payme yoki bank ilovangizni oching, «O‘tkazmalar» → «Kartaga» bo‘limida karta raqamini qo‘ying va to‘lang.",open:"Ilovani ochish",after:"To‘lagach, chek rasmini (skrinshot) do‘konga yuboring. Rahmat!",bad:"Havola noto‘g‘ri yoki eskirgan.",cpa:"📋 Summani nusxalash"},
+ru:{t:"Карта для оплаты",h:"Владелец карты",a:"Сумма к оплате",cp:"📋 Скопировать номер карты",cpd:"✅ Номер карты скопирован",how:"Откройте Click, Payme или приложение банка, в разделе «Переводы» → «На карту» вставьте номер и оплатите.",open:"Открыть приложение",after:"После оплаты отправьте скриншот чека в магазин. Спасибо!",bad:"Ссылка неверная или устарела.",cpa:"📋 Скопировать сумму"},
+en:{t:"Card for payment",h:"Cardholder",a:"Amount to pay",cp:"📋 Copy card number",cpd:"✅ Card number copied",how:"Open Click, Payme or your bank app, go to Transfers → To card, paste the number and pay.",open:"Open the app",after:"After paying, send a screenshot of the receipt to the shop. Thank you!",bad:"This link is invalid or outdated.",cpa:"📋 Copy amount"}};
+function q(){var o={},h=(location.hash||"").replace(/^#/,"");h.split("&").forEach(function(p){var i=p.indexOf("=");if(i>0){try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1).replace(/\+/g," "))}catch(e){}}});return o}
+var P=q(),L=(P.l==="ru"||P.l==="en")?P.l:"uz",num=String(P.c||"").replace(/\D/g,""),hol=String(P.h||"").slice(0,40),shop=String(P.s||"").slice(0,60),amt=String(P.a||"").replace(/[^\d.]/g,"").slice(0,15),cur=String(P.u||"").slice(0,8)||"so‘m";
+var A=/Android/i.test(navigator.userAgent);
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function grp(n){return n.replace(/(\d{4})(?=\d)/g,"$1 ")}
+function typ(n){if(/^9860/.test(n))return"HUMO";if(/^8600|^5614|^6262/.test(n))return"UZCARD";if(/^4/.test(n))return"VISA";if(/^5[1-5]|^2[2-7]/.test(n))return"MASTERCARD";return"KARTA"}
+function money(a){var x=a.split(".");return x[0].replace(/\B(?=(\d{3})+(?!\d))/g," ")+(x[1]?","+x[1]:"")}
+function copy(t,cb){function ok(){cb&&cb()}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fb()})}else fb();function fb(){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a);ok()}}
+function render(){var t=T[L],app=document.getElementById("app");app.textContent="";document.documentElement.lang=L;
+ var lg=el("div","lg");["uz","ru","en"].forEach(function(x){var b=el("button",x===L?"on":"",x==="uz"?"O‘zb":x==="ru"?"Рус":"Eng");b.type="button";b.onclick=function(){L=x;render()};lg.appendChild(b)});app.appendChild(lg);
+ if(num.length<16||num.length>19){app.appendChild(el("div","err",t.bad));return}
+ if(shop)app.appendChild(el("div","shop",shop));app.appendChild(el("div","sub",t.t));
+ var ty=typ(num),c=el("div","card "+(ty==="HUMO"?"humo":ty==="VISA"||ty==="MASTERCARD"?"visa":"uz")),bt=el("div","bt");bt.appendChild(el("span","",ty));bt.appendChild(el("span","","💳"));c.appendChild(bt);
+ c.appendChild(el("div","num",grp(num)));if(hol){c.appendChild(el("div","hl",t.h));c.appendChild(el("div","hn",hol))}app.appendChild(c);
+ if(amt&&+amt>0){var a=el("div","amt");a.appendChild(el("span","sub",t.a));a.appendChild(el("b","",money(amt)+" "+cur));app.appendChild(a)}
+ var ok=el("div","ok",t.cpd);app.appendChild(ok);
+ var b1=el("button","btn p",t.cp);b1.type="button";b1.onclick=function(){copy(num,function(){ok.style.display="block";b1.textContent=t.cpd})};app.appendChild(b1);
+ if(amt&&+amt>0){var b2=el("button","btn g",t.cpa);b2.type="button";b2.onclick=function(){copy(amt.split(".")[0],function(){b2.textContent="✅ "+money(amt)})};app.appendChild(b2)}
+ if(A){var r=el("div","row");[["Click","air.com.ssdsoftwaresolutions.clickuz"],["Payme","uz.dida.payme"]].forEach(function(x){var l=el("a","btn g",x[0]);l.href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+x[1]+";S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+x[1])+";end";l.onclick=function(){copy(num)};r.appendChild(l)});app.appendChild(r)}
+ app.appendChild(el("div","sub",t.how));var s2=el("div","sub",t.after);s2.style.marginTop="10px";app.appendChild(s2);app.appendChild(el("div","foot","Qarz Daftar Pro"))}
+render();window.addEventListener("hashchange",function(){location.reload()});
+})();
+</script>
+</body>
+</html>
