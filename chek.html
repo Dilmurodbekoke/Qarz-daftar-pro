@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Chek · Qarz Daftar Pro</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#e8edf3;color:#0f172a;min-height:100vh;padding:18px 12px 30px;display:flex;justify-content:center}
+.w{width:100%;max-width:460px}
+.lg{display:flex;justify-content:center;gap:6px;margin-bottom:12px}.lg button{background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font-weight:700;font-family:inherit}.lg button.on{background:#10b981;color:#fff;border-color:#10b981}
+.r{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.12);overflow:hidden;position:relative}
+.top{height:10px;background:linear-gradient(90deg,#10b981,#0ea5e9)}
+.in{padding:22px 22px 18px}
+.shop{font-size:26px;font-weight:900;text-align:center;letter-spacing:.3px}
+.mu{color:#64748b;text-align:center;font-size:15px;line-height:1.5}
+.ds{border:0;border-top:2px dashed #cbd5e1;margin:16px 0}
+.ttl{text-align:center;font-size:22px;font-weight:900;letter-spacing:1px}
+.no{display:flex;justify-content:space-between;color:#475569;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:17px}
+.row span:first-child{color:#64748b}.row span:last-child{font-weight:700;text-align:right;word-break:break-word}
+.big{font-size:30px!important;font-weight:900!important}
+.red{color:#dc2626}.grn{color:#16a34a}
+.cardbox{background:#f1f5f9;border-radius:14px;padding:14px;margin-top:6px}
+.ct{display:inline-block;background:#0f172a;color:#fff;border-radius:8px;padding:4px 10px;font-weight:900;letter-spacing:1px;font-size:15px}
+.cn{font-size:22px;font-weight:800;letter-spacing:1.5px;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;text-align:center;text-decoration:none;font-family:inherit;margin-top:14px;cursor:pointer}
+.p{background:#10b981;color:#fff}
+.thx{text-align:center;font-weight:800;font-size:18px;margin-top:16px}
+.ft{text-align:center;color:#94a3b8;font-size:12px;margin-top:10px;line-height:1.5}
+.err{text-align:center;padding:60px 10px;color:#b91c1c;font-weight:700}
+.zig{height:14px;background:linear-gradient(-45deg,transparent 7px,#fff 0) 0 0/14px 14px repeat-x,linear-gradient(45deg,transparent 7px,#fff 0) 0 0/14px 14px repeat-x;transform:rotate(180deg)}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+(function(){
+var T={uz:{d:"QARZ CHEKI",p:"TO‘LOV CHEKI",x:"CHEK",no:"Chek №",cu:"Mijoz",it:"Nima oldi",nt:"Izoh",am:"Qarz summasi",pa:"To‘langan",pb:"Oldingi qarz",bl:"Qolgan qarz",du:"To‘lash muddati",sk:"Do‘kon egasi",card:"To‘lov uchun karta",ho:"Karta egasi",pay:"💳 Qarzni to‘lash",t1:"Rahmat! Qarzni o‘z vaqtida qaytaring.",t2:"Rahmat! Qarzingiz yo‘q.",ft:"Bu chek do‘kon daftaridagi yozuv asosida Qarz Daftar Pro ilovasida yaratilgan. Fiskal (soliq) chek emas.",bad:"Chek havolasi noto‘g‘ri yoki eskirgan."},
+ru:{d:"ЧЕК ДОЛГА",p:"ЧЕК ОПЛАТЫ",x:"ЧЕК",no:"Чек №",cu:"Клиент",it:"Что взял",nt:"Заметка",am:"Сумма долга",pa:"Оплачено",pb:"Прежний долг",bl:"Остаток долга",du:"Срок оплаты",sk:"Владелец магазина",card:"Карта для оплаты",ho:"Владелец карты",pay:"💳 Оплатить долг",t1:"Спасибо! Верните долг вовремя.",t2:"Спасибо! Долгов нет.",ft:"Чек создан в приложении Qarz Daftar Pro по записи в тетради магазина. Это не фискальный чек.",bad:"Ссылка на чек неверная или устарела."},
+en:{d:"DEBT RECEIPT",p:"PAYMENT RECEIPT",x:"RECEIPT",no:"Receipt No.",cu:"Customer",it:"Items",nt:"Note",am:"Debt amount",pa:"Paid",pb:"Previous balance",bl:"Balance left",du:"Pay by",sk:"Shop owner",card:"Card for payment",ho:"Cardholder",pay:"💳 Pay the balance",t1:"Thank you! Please repay on time.",t2:"Thank you! Nothing owed.",ft:"Made in the Qarz Daftar Pro app from the shop’s ledger entry. Not a fiscal receipt.",bad:"This receipt link is invalid or outdated."}};
+function q(){var o={},h=(location.hash||"").replace(/^#/,"");h.split("&").forEach(function(p){var i=p.indexOf("=");if(i>0){try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1).replace(/\+/g," "))}catch(e){}}});return o}
+var P=q(),L=(P.l==="ru"||P.l==="en")?P.l:"uz";
+function S(k,n){return String(P[k]||"").slice(0,n||80)}
+function N(k){var v=String(P[k]||"").replace(/[^\d.]/g,"");return v?Number(v):NaN}
+var cur=S("u",8)||"so‘m";
+function money(n){var neg=n<0;n=Math.abs(n);var x=String(Math.round(n*100)/100).split(".");return (neg?"−":"")+x[0].replace(/\B(?=(\d{3})+(?!\d))/g," ")+(x[1]?","+x[1]:"")+" "+cur}
+function p2(n){return(n<10?"0":"")+n}
+function dt(ms){var d=new Date(ms);return p2(d.getDate())+"."+p2(d.getMonth()+1)+"."+d.getFullYear()+"  "+p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())}
+function typ(n){if(/^9860/.test(n))return"HUMO";if(/^(8600|5614)/.test(n))return"UZCARD";if(/^220[0-4]/.test(n))return"MIR";if(/^4/.test(n))return"VISA";if(/^(5[1-5]|2[2-7])/.test(n))return"MASTERCARD";if(/^62/.test(n))return"UNIONPAY";return"KARTA"}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function row(par,l,v,cls){var r=el("div","row");r.appendChild(el("span","",l));var b=el("span",cls||"",v);r.appendChild(b);par.appendChild(r);return b}
+function render(){var t=T[L],a=document.getElementById("app");a.textContent="";document.documentElement.lang=L;
+ var lg=el("div","lg");["uz","ru","en"].forEach(function(x){var b=el("button",x===L?"on":"",x==="uz"?"O‘zb":x==="ru"?"Рус":"Eng");b.type="button";b.onclick=function(){L=x;render()};lg.appendChild(b)});a.appendChild(lg);
+ var k=S("k",1),am=N("a"),ms=N("d");if(!(k==="d"||k==="p")||!(am>0)||!(ms>1e12)){a.appendChild(el("div","err",t.bad));return}
+ var r=el("div","r");r.appendChild(el("div","top"));var i=el("div","in");r.appendChild(i);a.appendChild(r);
+ i.appendChild(el("div","shop",S("s",60)||"Qarz Daftar"));if(S("o"))i.appendChild(el("div","mu",t.sk+": "+S("o",50)));if(S("ad"))i.appendChild(el("div","mu",S("ad",80)));if(S("tl"))i.appendChild(el("div","mu",S("tl",20)));
+ i.appendChild(el("hr","ds"));i.appendChild(el("div","ttl",k==="d"?t.d:t.p));var no=el("div","no");no.appendChild(el("span","",S("n")?t.no+" "+S("n",12):""));no.appendChild(el("span","",dt(ms)));i.appendChild(no);
+ i.appendChild(el("hr","ds"));row(i,t.cu,S("cu",60));if(S("it"))row(i,k==="d"?t.it:t.nt,S("it",80));
+ var pb=N("pb");if(pb>=0)row(i,t.pb,money(pb));
+ row(i,k==="d"?t.am:t.pa,(k==="d"?"+":"−")+money(am).replace(/^−/,""),"big "+(k==="d"?"red":"grn"));
+ i.appendChild(el("hr","ds"));var bl=N("b");if(!(bl>=0))bl=0;row(i,t.bl,money(bl),"big "+(bl>0?"red":"grn"));if(bl>0&&S("du"))row(i,t.du,S("du",12));
+ var cn=S("c",19).replace(/\D/g,"");
+ if(bl>0&&cn.length>=16){var cb=el("div","cardbox");cb.appendChild(el("div","mu",t.card));var ct=el("div","");ct.style.textAlign="center";ct.style.marginTop="6px";ct.appendChild(el("span","ct",typ(cn)));cb.appendChild(ct);var nn=el("div","cn",cn.replace(/(\d{4})(?=\d)/g,"$1 "));nn.style.textAlign="center";cb.appendChild(nn);if(S("h"))cb.appendChild(el("div","mu",t.ho+": "+S("h",40)));i.appendChild(cb);
+  var pl=el("a","btn p",t.pay);var u="pay.html#c="+cn+(S("h")?"&h="+encodeURIComponent(S("h",40)):"")+(S("s")?"&s="+encodeURIComponent(S("s",40)):"")+"&a="+Math.round(bl*100)/100+(S("u")?"&u="+encodeURIComponent(S("u",8)):"")+"&l="+L;pl.href=u;pl.rel="noopener";i.appendChild(pl)}
+ i.appendChild(el("div","thx",bl>0?t.t1:t.t2));i.appendChild(el("div","ft",t.ft));i.appendChild(el("div","ft","Qarz Daftar Pro"));r.appendChild(el("div","zig"))}
+render();window.addEventListener("hashchange",function(){location.reload()});
+})();
+</script>
+</body>
+</html>

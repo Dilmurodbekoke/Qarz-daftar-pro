@@ -27,6 +27,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;back
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ok{background:#064e3b;color:#a7f3d0;border-radius:14px;padding:12px;text-align:center;font-weight:700;margin-bottom:10px;display:none}
 .lg{display:flex;justify-content:center;gap:6px;margin-bottom:8px}.lg button{background:#1a2338;color:#cbd5e1;border:1px solid #26324d;border-radius:999px;padding:6px 12px;font-weight:700;font-family:inherit}.lg button.on{background:#10b981;color:#04130d;border-color:#10b981}
+.tyb{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 12px}.tyb span{color:#94a3b8;font-size:14px}.tyb b{font-size:26px;font-weight:900;letter-spacing:2px;padding:6px 16px;border-radius:12px;background:#1a2338;border:1px solid #26324d}
+.apps{display:none;background:#111a2e;border:1px solid #1f2a44;border-radius:18px;padding:14px;margin-bottom:12px}.apps .row{grid-template-columns:1fr 1fr}.apps .btn{margin-bottom:0}
 .err{text-align:center;padding:60px 10px;color:#fca5a5;font-weight:700}
 .foot{text-align:center;color:#64748b;font-size:12px;margin-top:18px}
 @media (max-width:360px){.num{font-size:23px;letter-spacing:1px}}
@@ -37,15 +39,15 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;back
 <script>
 (function(){
 var T={
-uz:{t:"To‘lov uchun karta",h:"Karta egasi",a:"To‘lov summasi",cp:"📋 Karta raqamini nusxalash",cpd:"✅ Karta raqami nusxalandi",how:"Click, Payme yoki bank ilovangizni oching, «O‘tkazmalar» → «Kartaga» bo‘limida karta raqamini qo‘ying va to‘lang.",open:"Ilovani ochish",after:"To‘lagach, chek rasmini (skrinshot) do‘konga yuboring. Rahmat!",bad:"Havola noto‘g‘ri yoki eskirgan.",cpa:"📋 Summani nusxalash"},
-ru:{t:"Карта для оплаты",h:"Владелец карты",a:"Сумма к оплате",cp:"📋 Скопировать номер карты",cpd:"✅ Номер карты скопирован",how:"Откройте Click, Payme или приложение банка, в разделе «Переводы» → «На карту» вставьте номер и оплатите.",open:"Открыть приложение",after:"После оплаты отправьте скриншот чека в магазин. Спасибо!",bad:"Ссылка неверная или устарела.",cpa:"📋 Скопировать сумму"},
-en:{t:"Card for payment",h:"Cardholder",a:"Amount to pay",cp:"📋 Copy card number",cpd:"✅ Card number copied",how:"Open Click, Payme or your bank app, go to Transfers → To card, paste the number and pay.",open:"Open the app",after:"After paying, send a screenshot of the receipt to the shop. Thank you!",bad:"This link is invalid or outdated.",cpa:"📋 Copy amount"}};
+uz:{t:"To‘lov uchun karta",h:"Karta egasi",a:"To‘lov summasi",cp:"📋 Karta raqamini nusxalash",cpd:"✅ Karta raqami nusxalandi",how:"Click, Payme yoki bank ilovangizni oching, «O‘tkazmalar» → «Kartaga» bo‘limida karta raqamini qo‘ying va to‘lang.",open:"Ilovani ochish",after:"To‘lagach, chek rasmini (skrinshot) do‘konga yuboring. Rahmat!",bad:"Havola noto‘g‘ri yoki eskirgan.",cpa:"📋 Summani nusxalash",ty:"Karta turi",pay:"💳 To‘lov qilish",ch:"Qaysi ilova bilan to‘laysiz? Karta raqami nusxalandi — ilovada «O‘tkazma» → «Kartaga» bo‘limiga qo‘ying.",oth:"Boshqa bank ilovasi bo‘lsa, uni o‘zingiz oching va karta raqamini qo‘ying."},
+ru:{t:"Карта для оплаты",h:"Владелец карты",a:"Сумма к оплате",cp:"📋 Скопировать номер карты",cpd:"✅ Номер карты скопирован",how:"Откройте Click, Payme или приложение банка, в разделе «Переводы» → «На карту» вставьте номер и оплатите.",open:"Открыть приложение",after:"После оплаты отправьте скриншот чека в магазин. Спасибо!",bad:"Ссылка неверная или устарела.",cpa:"📋 Скопировать сумму",ty:"Тип карты",pay:"💳 Оплатить",ch:"Каким приложением оплатите? Номер карты скопирован — вставьте его в «Переводы» → «На карту».",oth:"Если у вас другое банковское приложение, откройте его сами и вставьте номер карты."},
+en:{t:"Card for payment",h:"Cardholder",a:"Amount to pay",cp:"📋 Copy card number",cpd:"✅ Card number copied",how:"Open Click, Payme or your bank app, go to Transfers → To card, paste the number and pay.",open:"Open the app",after:"After paying, send a screenshot of the receipt to the shop. Thank you!",bad:"This link is invalid or outdated.",cpa:"📋 Copy amount",ty:"Card type",pay:"💳 Pay now",ch:"Which app will you pay with? The card number is copied — paste it in Transfers → To card.",oth:"If you use another bank app, open it yourself and paste the card number."}};
 function q(){var o={},h=(location.hash||"").replace(/^#/,"");h.split("&").forEach(function(p){var i=p.indexOf("=");if(i>0){try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1).replace(/\+/g," "))}catch(e){}}});return o}
 var P=q(),L=(P.l==="ru"||P.l==="en")?P.l:"uz",num=String(P.c||"").replace(/\D/g,""),hol=String(P.h||"").slice(0,40),shop=String(P.s||"").slice(0,60),amt=String(P.a||"").replace(/[^\d.]/g,"").slice(0,15),cur=String(P.u||"").slice(0,8)||"so‘m";
 var A=/Android/i.test(navigator.userAgent);
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function grp(n){return n.replace(/(\d{4})(?=\d)/g,"$1 ")}
-function typ(n){if(/^9860/.test(n))return"HUMO";if(/^8600|^5614|^6262/.test(n))return"UZCARD";if(/^4/.test(n))return"VISA";if(/^5[1-5]|^2[2-7]/.test(n))return"MASTERCARD";return"KARTA"}
+function typ(n){if(/^9860/.test(n))return"HUMO";if(/^(8600|5614)/.test(n))return"UZCARD";if(/^220[0-4]/.test(n))return"MIR";if(/^4/.test(n))return"VISA";if(/^(5[1-5]|2[2-7])/.test(n))return"MASTERCARD";if(/^62/.test(n))return"UNIONPAY";return"KARTA"}
 function money(a){var x=a.split(".");return x[0].replace(/\B(?=(\d{3})+(?!\d))/g," ")+(x[1]?","+x[1]:"")}
 function copy(t,cb){function ok(){cb&&cb()}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fb()})}else fb();function fb(){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a);ok()}}
 function render(){var t=T[L],app=document.getElementById("app");app.textContent="";document.documentElement.lang=L;
@@ -53,12 +55,23 @@ function render(){var t=T[L],app=document.getElementById("app");app.textContent=
  if(num.length<16||num.length>19){app.appendChild(el("div","err",t.bad));return}
  if(shop)app.appendChild(el("div","shop",shop));app.appendChild(el("div","sub",t.t));
  var ty=typ(num),c=el("div","card "+(ty==="HUMO"?"humo":ty==="VISA"||ty==="MASTERCARD"?"visa":"uz")),bt=el("div","bt");bt.appendChild(el("span","",ty));bt.appendChild(el("span","","💳"));c.appendChild(bt);
- c.appendChild(el("div","num",grp(num)));if(hol){c.appendChild(el("div","hl",t.h));c.appendChild(el("div","hn",hol))}app.appendChild(c);
+ c.appendChild(el("div","num",grp(num)));if(hol){c.appendChild(el("div","hl",t.h));c.appendChild(el("div","hn",hol))}app.appendChild(c);var tb=el("div","tyb");tb.appendChild(el("span","",t.ty+":"));tb.appendChild(el("b","",ty));app.appendChild(tb);
  if(amt&&+amt>0){var a=el("div","amt");a.appendChild(el("span","sub",t.a));a.appendChild(el("b","",money(amt)+" "+cur));app.appendChild(a)}
  var ok=el("div","ok",t.cpd);app.appendChild(ok);
  var b1=el("button","btn p",t.cp);b1.type="button";b1.onclick=function(){copy(num,function(){ok.style.display="block";b1.textContent=t.cpd})};app.appendChild(b1);
  if(amt&&+amt>0){var b2=el("button","btn g",t.cpa);b2.type="button";b2.onclick=function(){copy(amt.split(".")[0],function(){b2.textContent="✅ "+money(amt)})};app.appendChild(b2)}
- if(A){var r=el("div","row");[["Click","air.com.ssdsoftwaresolutions.clickuz"],["Payme","uz.dida.payme"]].forEach(function(x){var l=el("a","btn g",x[0]);l.href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+x[1]+";S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+x[1])+";end";l.onclick=function(){copy(num)};r.appendChild(l)});app.appendChild(r)}
+ var I=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+ var AP=[["Click","air.com.ssdsoftwaresolutions.clickuz","768132591"],["Payme","uz.dida.payme","1093525667"],["Uzum Bank","","1492307726"],["Paynet","","1307888692"]];
+ var bx=el("div","apps");bx.appendChild(el("div","sub",t.ch));var gr=el("div","row");gr.style.marginTop="10px";
+ AP.forEach(function(x){if(A&&!x[1]&&x[0]!=="Uzum Bank"&&x[0]!=="Paynet")return;var l=el("a","btn g",x[0]);
+  if(A&&x[1])l.href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+x[1]+";S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+x[1])+";end";
+  else if(A)l.href="https://play.google.com/store/search?q="+encodeURIComponent(x[0])+"&c=apps";
+  else if(I)l.href="https://apps.apple.com/app/id"+x[2];
+  else{l.href="https://apps.apple.com/app/id"+x[2]}
+  l.rel="noopener";l.onclick=function(){copy(num)};gr.appendChild(l)});
+ bx.appendChild(gr);var o2=el("div","sub",t.oth);o2.style.marginTop="10px";bx.appendChild(o2);
+ var pb=el("button","btn p",t.pay);pb.type="button";pb.style.fontSize="19px";pb.onclick=function(){copy(num,function(){ok.style.display="block"});bx.style.display="block";try{bx.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}};
+ app.insertBefore(pb,ok);app.insertBefore(bx,ok);b1.className="btn g";
  app.appendChild(el("div","sub",t.how));var s2=el("div","sub",t.after);s2.style.marginTop="10px";app.appendChild(s2);app.appendChild(el("div","foot","Qarz Daftar Pro"))}
 render();window.addEventListener("hashchange",function(){location.reload()});
 })();
